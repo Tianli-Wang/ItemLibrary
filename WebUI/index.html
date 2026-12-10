@@ -5,720 +5,215 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人元件库 · Item Library</title>
-    <style>
-        :root {
-            --sidebar-width: 208px;
-            --bg: #f5f6f8;
-            --surface: #ffffff;
-            --surface-2: #f7f8fa;
-            --border: #e9eaee;
-            --border-strong: #dcdfe4;
-            --text: #1b1d21;
-            --text-muted: #656b76;
-            --text-faint: #9aa0aa;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --accent-soft: #eef3ff;
-            --accent-soft-border: #dbe6ff;
-            --green: #16a34a;
-            --green-soft: #eafaf0;
-            --orange: #ea580c;
-            --red: #e11d48;
-            --purple: #6d5ce6;
-            --r: 12px;
-            --r-sm: 8px;
-            --r-pill: 999px;
-            --sh-sm: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .07);
-            --sh: 0 2px 6px rgba(16, 24, 40, .05), 0 6px 16px rgba(16, 24, 40, .06);
-            --sh-lg: 0 12px 34px rgba(16, 24, 40, .14);
-            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: var(--font);
-            background: var(--bg);
-            color: var(--text);
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            overflow: hidden;
-            font-size: 14px;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* ---------------- Sidebar ---------------- */
-        .sidebar {
-            width: var(--sidebar-width);
-            background: var(--surface);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-            z-index: 100;
-            /* 宽度动画会让右侧数百张网格卡片逐帧重排，收起时改为一次完成。 */
-        }
-
-        .sidebar-header {
-            min-height: 68px;
-            padding: 16px 14px 12px 16px;
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: .2px;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-        .brand-copy { min-width: 0; flex: 1; }
-        .brand-title { white-space: nowrap; }
-        .brand-subtitle { margin-top: 2px; color: var(--text-faint); font-size: 10px; font-weight: 500; letter-spacing: .35px; }
-        .sidebar-toggle, .panel-toggle {
-            width: 28px; height: 28px; flex: 0 0 auto;
-            display: grid; place-items: center;
-            border: 1px solid var(--border); border-radius: 8px;
-            background: var(--surface); color: var(--text-muted);
-            cursor: pointer; font: inherit; transition: all .15s;
-        }
-        .sidebar-toggle:hover, .panel-toggle:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-        .sidebar-toggle span, .panel-toggle span { transition: transform .16s ease; }
-
-        .logo-badge {
-            width: 28px; height: 28px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, var(--accent), #4f7cff);
-            display: grid; place-items: center;
-            color: #fff; font-size: 15px;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, .35);
-        }
-
-        .nav-section-label {
-            padding: 6px 22px;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: .6px;
-            color: var(--text-faint);
-            text-transform: uppercase;
-        }
-
-        .nav-menu { padding: 8px 10px; flex-grow: 1; }
-
-        .nav-item {
-            width: 100%;
-            border: 0;
-            background: transparent;
-            font: inherit;
-            padding: 9px 12px;
-            margin-bottom: 3px;
-            border-radius: var(--r-sm);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            color: var(--text-muted);
-            font-weight: 500;
-            transition: background .15s, color .15s;
-            user-select: none;
-        }
-        .nav-item .nav-ic { font-size: 16px; width: 20px; text-align: center; }
-        .nav-item:hover { background: var(--surface-2); color: var(--text); }
-        .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-
-        /* 仓库 tab:每个仓库是一个 nav-item;长按 / 右键可改名或删除。 */
-        .nav-item[data-repo-id] .nav-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-        .nav-item[data-repo-id] .nav-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .nav-item[data-repo-id] .nav-note {
-            font-size: 10.5px; color: var(--text-faint); margin-top: 1px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            max-width: 100%;
-        }
-        .nav-item.active .nav-note { color: var(--accent); opacity: .65; }
-        .nav-item[data-repo-id][data-editable="true"] .repo-edit-btn {
-            flex: 0 0 auto; width: 22px; height: 22px;
-            display: none; align-items: center; justify-content: center;
-            border: 0; background: transparent; color: inherit;
-            border-radius: 5px; cursor: pointer; font-size: 13px;
-        }
-        .nav-item[data-repo-id][data-editable="true"]:hover .repo-edit-btn { display: inline-flex; }
-        .nav-item[data-repo-id][data-editable="true"] .repo-edit-btn:hover { background: rgba(0,0,0,.06); }
-
-        .repo-actions {
-            padding: 4px 10px 10px;
-        }
-        .repo-add-btn {
-            width: 100%; padding: 8px 10px; border-radius: var(--r-sm);
-            border: 1px dashed var(--border-strong); background: var(--surface-2);
-            color: var(--text-muted); cursor: pointer; font: inherit;
-            font-size: 12.5px; font-weight: 600;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            transition: all .15s;
-        }
-        .repo-add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-
-        /* 仓库创建 / 改名 / 删除 对话框 */
-        #repo-dialog { padding: 0; border: 0; border-radius: var(--r); }
-        #repo-dialog::backdrop { background: rgba(15,23,42,.42); }
-        .repo-dialog-box {
-            width: 360px; padding: 22px 24px 18px;
-            background: var(--surface); color: var(--text);
-            border-radius: var(--r); box-shadow: var(--sh-lg);
-        }
-        .repo-dialog-box h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
-        .repo-dialog-box p { margin: 0 0 14px; font-size: 12px; color: var(--text-muted); }
-        .repo-dialog-box label { font-size: 12px; }
-        .repo-dialog-box .btn-row { margin-top: 14px; }
-        .repo-dialog-error {
-            margin-top: 10px; padding: 8px 10px; border-radius: 6px;
-            background: #fff4f5; color: var(--red); font-size: 12px; display: none;
-        }
-        .repo-dialog-error.show { display: block; }
-
-        .sidebar-footer {
-            padding: 12px;
-            border-top: 1px solid var(--border);
-        }
-        .stat-pill {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 12px; border-radius: var(--r-sm);
-            background: var(--surface-2); font-size: 12px; color: var(--text-muted);
-        }
-        .stat-pill b { color: var(--text); font-size: 15px; }
-        body.sidebar-collapsed { --sidebar-width: 68px; }
-        body.sidebar-collapsed .sidebar-header { padding-inline: 14px; justify-content: center; }
-        body.sidebar-collapsed .brand-copy,
-        body.sidebar-collapsed .nav-section-label,
-        body.sidebar-collapsed .nav-item > span:not(.nav-ic),
-        body.sidebar-collapsed .nav-item .nav-meta,
-        body.sidebar-collapsed .nav-item .repo-edit-btn,
-        body.sidebar-collapsed .repo-add-btn > span:last-child,
-        body.sidebar-collapsed .import-row,
-        body.sidebar-collapsed .stat-pill > span { display: none; }
-        body.sidebar-collapsed .sidebar-toggle { position: absolute; top: 51px; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; }
-        body.sidebar-collapsed .nav-menu { padding: 20px 9px 8px; }
-        body.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; }
-        body.sidebar-collapsed .nav-item .nav-ic { width: auto; }
-        body.sidebar-collapsed .sidebar-footer { padding: 9px; }
-        body.sidebar-collapsed .stat-pill { justify-content: center; padding: 10px 4px; }
-        body.sidebar-collapsed .sidebar-toggle span { transform: rotate(180deg); }
-
-        /* ---------------- Resizers ---------------- */
-        .resizer { background: transparent; position: relative; z-index: 200; transition: background .2s; flex-shrink: 0; }
-        .resizer.horizontal { width: 6px; cursor: col-resize; }
-        .resizer.horizontal::after {
-            content: ""; position: absolute; left: 2px; top: 0; bottom: 0; width: 1px; background: var(--border);
-        }
-        .resizer:hover, .resizer.resizing { background: var(--accent-soft); }
-        body.is-resizing { cursor: col-resize; user-select: none; }
-
-        /* ---------------- Main ---------------- */
-        .main-content { flex-grow: 1; min-width: 0; height: 100vh; overflow: hidden; position: relative; }
-        .page-panel { display: none; height: 100vh; width: 100%; overflow: hidden; padding: 20px; }
-        .page-panel.active { display: flex; }
-        #bom-panel.active, #bom-panel { padding: 0; }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--r);
-            box-shadow: var(--sh-sm);
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .card-head {
-            padding: 18px 20px 14px;
-            border-bottom: 1px solid var(--border);
-        }
-        .card-head h2 { margin: 0; font-size: 15px; font-weight: 650; }
-        .card-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
-        .card-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .form-rail-label {
-            display: none; writing-mode: vertical-rl; letter-spacing: 4px;
-            color: var(--text-muted); font-size: 12px; font-weight: 650; margin: 12px auto;
-        }
-
-        .form-section { width: 380px; flex-shrink: 0; }
-        .form-body { padding: 18px 20px; overflow-y: auto; }
-        .list-section { flex-grow: 1; }
-        #management-panel.form-collapsed .form-section { width: 52px !important; min-width: 52px; }
-        #management-panel.form-collapsed .form-section .card-head { padding: 11px; border-bottom: 0; }
-        #management-panel.form-collapsed .form-section .card-head h2,
-        #management-panel.form-collapsed .form-section .card-head p,
-        #management-panel.form-collapsed .form-section .form-body { display: none; }
-        #management-panel.form-collapsed .form-rail-label { display: block; }
-        #management-panel.form-collapsed #form-resizer { display: none; }
-        #management-panel.form-collapsed .panel-toggle span { transform: rotate(180deg); }
-
-        label { font-weight: 600; display: block; margin-bottom: 6px; font-size: 12.5px; color: var(--text-muted); }
-
-        input[type="text"], input[type="number"], textarea {
-            width: 100%;
-            padding: 9px 11px;
-            border: 1px solid var(--border-strong);
-            border-radius: var(--r-sm);
-            font-size: 13.5px;
-            font-family: inherit;
-            background: var(--surface);
-            color: var(--text);
-            transition: border-color .15s, box-shadow .15s;
-        }
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-soft);
-        }
-        textarea { resize: vertical; min-height: 62px; line-height: 1.5; }
-        .field { margin-bottom: 14px; }
-        .field:last-child { margin-bottom: 0; }
-
-        .two-col { display: flex; gap: 12px; }
-        .two-col > .field { flex: 1; margin-bottom: 0; }
-
-        .label-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-        .label-row label { margin-bottom: 0; }
-
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-        .chip-btn {
-            font-size: 11.5px; padding: 3px 9px; background: var(--surface-2);
-            color: var(--text-muted); border: 1px solid var(--border);
-            border-radius: var(--r-pill); cursor: pointer; font-weight: 600;
-            user-select: none; transition: all .15s;
-        }
-        .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .chip-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-        .btn {
-            padding: 10px 14px; border: none; border-radius: var(--r-sm);
-            cursor: pointer; font-size: 13.5px; font-weight: 600;
-            font-family: inherit; transition: background .15s, transform .05s;
-        }
-        .btn:active { transform: translateY(1px); }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-amber { background: #f59e0b; color: #fff; }
-        .btn-amber:hover { background: #d97706; }
-        .btn-green { background: var(--green); color: #fff; white-space: nowrap; }
-        .btn-green:hover { background: #12813c; }
-        .btn-ghost { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-muted); }
-        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-        .btn-row { display: flex; gap: 10px; margin-top: 4px; }
-        .btn-row .btn { flex: 1; }
-
-        .input-with-btn { display: flex; gap: 8px; }
-        .input-with-btn input { flex: 1; }
-
-        /* LCSC result */
-        #lcsc-result { margin-top: 12px; display: none; }
-        .lcsc-card {
-            border: 1px solid var(--accent-soft-border);
-            background: var(--accent-soft);
-            border-radius: var(--r-sm);
-            padding: 12px;
-        }
-        .lcsc-top { display: flex; gap: 12px; }
-        .lcsc-top img { width: 54px; height: 54px; object-fit: contain; background: #fff; border-radius: 6px; border: 1px solid var(--border); }
-        .lcsc-title { font-weight: 700; font-size: 13.5px; }
-        .lcsc-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-        .lcsc-params { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-        .lcsc-param { font-size: 11px; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; }
-        .lcsc-param b { color: var(--text); }
-        .lcsc-links { margin-top: 8px; font-size: 12px; }
-        .lcsc-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
-
-        /* 元件图片与替换料选择器 */
-        .image-field-row { display: flex; align-items: center; gap: 9px; }
-        .image-field-row img {
-            width: 48px; height: 48px; flex: 0 0 auto; object-fit: contain;
-            border: 1px solid var(--border); border-radius: 7px; background: #fff;
-        }
-        .image-field-row input { min-width: 0; color: var(--text-muted); background: var(--surface-2); }
-        .image-field-row .icon-btn { flex: 0 0 auto; }
-        .substitute-picker { position: relative; }
-        .substitute-selected { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
-        .substitute-selected:empty { display: none; }
-        .substitute-chip, .comp-substitute {
-            display: inline-flex; align-items: center; gap: 5px; border-radius: var(--r-pill);
-            border: 1px solid #d9d3fa; background: #f5f2ff; color: var(--purple);
-            padding: 3px 8px; font-size: 11px; font-weight: 650;
-        }
-        .substitute-chip button { border: 0; background: none; color: inherit; padding: 0; cursor: pointer; font-size: 13px; }
-        .substitute-options {
-            display: none; max-height: 190px; overflow-y: auto; margin-top: 5px;
-            border: 1px solid var(--border-strong); border-radius: var(--r-sm);
-            background: var(--surface); box-shadow: var(--sh); padding: 5px;
-        }
-        .substitute-options.open { display: block; }
-        .substitute-option {
-            display: flex; align-items: center; gap: 8px; padding: 7px 8px;
-            border-radius: 6px; cursor: pointer; font-size: 12px;
-        }
-        .substitute-option:hover { background: var(--surface-2); }
-        .substitute-option input { width: auto; margin: 0; }
-        .substitute-option span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .substitute-empty { padding: 10px; color: var(--text-faint); font-size: 12px; text-align: center; }
-
-        /* ---------------- Toolbar ---------------- */
-        .toolbar { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-        .search-primary-row, .toolbar-footer { display: flex; align-items: center; gap: 8px; }
-        .global-search {
-            position: relative; flex: 1; min-width: 220px;
-        }
-        .global-search .search-icon {
-            position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
-            color: var(--text-faint); font-size: 15px; pointer-events: none;
-        }
-        .global-search input {
-            height: 38px; padding: 8px 72px 8px 34px;
-            background: var(--surface-2); border-color: transparent;
-        }
-        .global-search input:focus { background: var(--surface); }
-        .search-shortcut {
-            position: absolute; right: 34px; top: 50%; transform: translateY(-50%);
-            border: 1px solid var(--border-strong); border-bottom-width: 2px;
-            border-radius: 5px; padding: 1px 5px; color: var(--text-faint);
-            background: var(--surface); font-size: 10px; font-family: inherit;
-        }
-        .input-clear {
-            display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-            width: 22px; height: 22px; border: 0; border-radius: 6px;
-            background: transparent; color: var(--text-faint); cursor: pointer; font-size: 16px;
-        }
-        .input-clear:hover { color: var(--text); background: var(--border); }
-        .global-search.has-value .input-clear { display: grid; place-items: center; }
-        .global-search.has-value .search-shortcut { display: none; }
-        .filter-toggle {
-            height: 38px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px;
-            border: 1px solid var(--border-strong); border-radius: var(--r-sm);
-            background: var(--surface); color: var(--text-muted); cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 650;
-        }
-        .filter-toggle:hover, .filter-toggle.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
-        .filter-count {
-            min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-            display: grid; place-items: center; background: var(--accent); color: white; font-size: 10px;
-        }
-        .filter-count:empty, .filter-count[data-count="0"] { display: none; }
-        .clear-search {
-            height: 38px; padding: 0 10px; border: 0; background: transparent;
-            color: var(--text-faint); cursor: pointer; font: inherit; font-size: 12px;
-        }
-        .clear-search:hover:not(:disabled) { color: var(--accent); }
-        .clear-search:disabled { opacity: .4; cursor: default; }
-        .advanced-search {
-            padding: 12px; border-radius: var(--r-sm);
-            background: var(--surface-2); border: 1px solid var(--border);
-        }
-        .advanced-search[hidden] { display: none; }
-        .filter-grid { display: grid; grid-template-columns: repeat(6, minmax(80px, 1fr)); gap: 8px; }
-        .filter-field label { margin: 0 0 4px; font-size: 10.5px; color: var(--text-faint); }
-        .filter-field input { padding: 7px 9px; font-size: 12px; background: var(--surface); }
-        .range-row { display: flex; align-items: flex-end; gap: 8px; margin-top: 9px; }
-        .range-row .filter-field { flex: 1; }
-        .range-separator { padding-bottom: 8px; color: var(--text-faint); font-size: 11px; }
-        .range-hint { margin-left: auto; padding-bottom: 7px; min-width: 120px; text-align: right; color: var(--text-faint); font-size: 10.5px; }
-        .range-hint.error { color: var(--red); font-weight: 600; }
-        .toolbar-footer { min-height: 29px; }
-        .batch-toolbar {
-            display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
-            padding-top: 10px; border-top: 1px solid var(--border);
-        }
-        .batch-count { color: var(--text-muted); font-size: 12px; font-weight: 650; min-width: 66px; }
-        .batch-toolbar .btn { padding: 7px 10px; font-size: 12px; }
-        .batch-preview {
-            display: none; flex-basis: 100%; gap: 6px; flex-wrap: wrap;
-            color: var(--text-muted); font-size: 11.5px;
-        }
-        .batch-preview.show { display: flex; }
-        .batch-result {
-            display: flex; align-items: center; gap: 7px; min-width: 220px; max-width: 360px;
-            padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2);
-        }
-        .batch-result.ok { border-color: #bfe8cb; background: var(--green-soft); }
-        .batch-result.fail { border-color: #f5cbd3; background: #fff4f5; color: var(--red); }
-        .batch-result img { width: 34px; height: 34px; flex: 0 0 auto; object-fit: contain; border: 1px solid var(--border); border-radius: 5px; background: #fff; }
-        .batch-result span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .result-summary { margin-right: auto; color: var(--text-muted); font-size: 11.5px; white-space: nowrap; }
-        .result-summary b { color: var(--text); }
-        .active-filters { display: flex; flex-wrap: wrap; gap: 5px; }
-        .active-filters:empty { display: none; }
-        .active-filter {
-            border: 1px solid var(--accent-soft-border); border-radius: var(--r-pill);
-            background: var(--accent-soft); color: var(--accent); padding: 3px 8px;
-            cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 600;
-        }
-        .active-filter:hover { border-color: var(--accent); }
-        .sort-group { display: flex; gap: 6px; }
-        .sort-badge {
-            padding: 5px 12px; background: var(--surface-2); color: var(--text-muted);
-            border-radius: var(--r-pill); font-size: 12px; cursor: pointer; font-weight: 600;
-            border: 1px solid transparent; user-select: none; transition: all .15s;
-        }
-        .sort-badge:hover { background: #eef0f3; }
-        .sort-badge.active { background: var(--accent); color: #fff; }
-        .dir-toggle {
-            padding: 5px 12px; background: var(--surface); border: 1px solid var(--border-strong);
-            border-radius: var(--r-pill); font-size: 12px; cursor: pointer; font-weight: 600;
-            color: var(--text); display: flex; align-items: center; gap: 5px;
-        }
-        .dir-toggle:hover { border-color: var(--accent); color: var(--accent); }
-
-        @media (max-width: 1120px) {
-            .filter-grid { grid-template-columns: repeat(3, minmax(90px, 1fr)); }
-            .sort-badge { padding-inline: 9px; }
-            .form-section { width: 350px; }
-        }
-        @media (max-width: 820px) {
-            body { display: block; height: auto; min-height: 100vh; overflow: auto; }
-            .sidebar {
-                position: sticky; top: 0; width: 100% !important; height: 60px;
-                flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid var(--border);
-            }
-            .sidebar-header { min-height: 60px; padding: 10px 14px; }
-            .brand-subtitle, .sidebar-toggle, .nav-section-label, .import-row, .sidebar-footer { display: none !important; }
-            body.sidebar-collapsed .brand-copy { display: block; }
-            .nav-menu { display: flex; margin-left: auto; flex-grow: 0; padding: 7px 10px; }
-            .nav-item { width: auto; margin: 0 0 0 4px; }
-            .resizer { display: none; }
-            .main-content, .page-panel { height: auto; min-height: calc(100vh - 60px); }
-            .page-panel { padding: 10px; overflow: visible; }
-            #management-panel.active { flex-direction: column; gap: 10px; }
-            .form-section, #management-panel.form-collapsed .form-section { width: 100% !important; min-width: 0; height: auto; max-height: none; }
-            #management-panel.form-collapsed .form-section .card-head h2,
-            #management-panel.form-collapsed .form-section .card-head p { display: block; }
-            #management-panel.form-collapsed .form-section .form-body { display: block; }
-            #management-panel.form-collapsed .form-rail-label { display: none; }
-            .panel-toggle { display: none; }
-            .card { height: auto; }
-            .form-body { overflow: visible; }
-            .list-section { min-height: 680px; }
-            .search-primary-row, .toolbar-footer { flex-wrap: wrap; }
-            .global-search { flex-basis: 100%; }
-            .filter-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
-            .result-summary { flex-basis: 100%; }
-        }
-
-        /* ---------------- Component list ---------------- */
-        #list-container { flex-grow: 1; overflow-y: auto; padding: 12px 18px 18px; }
-        #component-list {
-            list-style: none; padding: 0; margin: 0; display: grid; gap: 10px;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            contain: layout style;
-        }
-
-        .comp-card {
-            background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm);
-            padding: 13px 14px; transition: border-color .15s, box-shadow .15s, transform .1s;
-            display: flex; flex-direction: column; gap: 9px; cursor: pointer;
-            contain: layout paint;
-        }
-        .comp-card:hover { border-color: var(--accent-soft-border); box-shadow: var(--sh); }
-        .comp-card.batch-selected { border-color: var(--accent); background: var(--accent-soft); }
-        .comp-card.flash { animation: flash 1.2s ease; }
-        @keyframes flash { 0%, 100% { background: var(--surface); } 30% { background: var(--accent-soft); } }
-
-        .comp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-        .comp-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
-        .comp-image {
-            width: 54px; height: 54px; flex: 0 0 auto; object-fit: contain;
-            border: 1px solid var(--border); border-radius: 7px; background: #fff;
-        }
-        .comp-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
-        .comp-title .fp { color: var(--text-muted); font-weight: 500; font-size: 13px; }
-        .comp-id { font-size: 11px; color: var(--text-faint); font-family: ui-monospace, Menlo, Consolas, monospace; margin-top: 2px; }
-
-        .comp-actions { display: flex; gap: 6px; flex-shrink: 0; }
-        .batch-checkbox {
-            width: 17px; height: 17px; margin: 5px 2px 0 0; accent-color: var(--accent);
-            cursor: pointer;
-        }
-        .icon-btn {
-            width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
-            background: var(--surface); cursor: pointer; display: grid; place-items: center;
-            font-size: 13px; color: var(--text-muted); transition: all .15s;
-        }
-        .icon-btn:hover { background: var(--surface-2); }
-        .icon-btn.del:hover { background: #fef2f2; color: var(--red); border-color: #fecdd6; }
-        .icon-btn.swap:hover { background: #f3f1fe; color: var(--purple); border-color: #ddd8fb; }
-        .icon-btn.swap.pending { background: var(--purple); color: #fff; border-color: var(--purple); animation: pulse 1.4s infinite; }
-        @keyframes pulse { 50% { opacity: .55; } }
-
-        .comp-loc { display: flex; gap: 8px; }
-        .loc-box {
-            display: flex; align-items: center; gap: 6px; background: var(--surface-2);
-            border: 1px solid var(--border); border-radius: var(--r-sm); padding: 5px 9px;
-        }
-        .loc-box .lbl { font-size: 10.5px; color: var(--text-faint); font-weight: 700; letter-spacing: .4px; }
-        .loc-box input {
-            width: 44px; padding: 3px 4px; text-align: center; font-size: 13px; font-weight: 700;
-            border: 1px solid transparent; background: transparent; border-radius: 5px; color: var(--text);
-        }
-        .loc-box input:focus { background: #fff; border-color: var(--accent); box-shadow: none; }
-
-        .badges { display: flex; flex-wrap: wrap; gap: 5px; }
-        .badge {
-            display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 6px;
-            font-size: 11px; font-weight: 600; border: 1px solid transparent;
-        }
-        .badge.volt { background: #fff5e9; color: var(--orange); border-color: #ffe2c2; }
-        .badge.cat { background: #f1eee9; color: #6b533d; border-color: #e2d9cd; }
-        .badge.type { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-soft-border); }
-        .badge.cur { background: #f5f0fe; color: var(--purple); border-color: #e5defb; }
-        .comp-substitutes { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 11px; color: var(--text-faint); }
-
-        .comp-note {
-            font-size: 12px; color: var(--text-muted); background: var(--surface-2);
-            border: 1px solid var(--border); border-left: 3px solid var(--accent);
-            border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; line-height: 1.55;
-            max-height: 3.4em; overflow: hidden; position: relative; transition: max-height .25s;
-        }
-        .comp-note.expanded { max-height: 400px; }
-        .comp-note.collapsed::after {
-            content: "展开 ▾"; position: absolute; right: 8px; bottom: 4px; font-size: 10px;
-            color: var(--accent); background: linear-gradient(90deg, transparent, var(--surface-2) 40%); padding-left: 20px;
-        }
-
-        .empty { text-align: center; color: var(--text-faint); padding: 60px 20px; font-size: 13px; }
-
-        /* ---------------- BOM iframe ---------------- */
-        #bom-frame { width: 100%; height: 100%; border: none; background: #fff; }
-
-        /* ---------------- Import row ---------------- */
-        .import-row { padding: 6px 12px 10px; }
-        .import-btn {
-            width: 100%; padding: 9px; border-radius: var(--r-sm); border: 1px dashed var(--border-strong);
-            background: var(--surface-2); color: var(--text-muted); cursor: pointer; font-size: 12.5px; font-weight: 600;
-            display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .15s;
-        }
-        .import-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-        #bom-status-text { font-size: 11px; color: var(--text-faint); margin-top: 6px; text-align: center; }
-
-        /* BOM 入口:与导入按钮共处一栏,但视觉上是常规 nav-item (实线边框、左右对齐)。 */
-        #bom-nav-btn {
-            border-style: solid;
-            justify-content: flex-start;
-            gap: 9px;
-            padding: 9px 12px;
-        }
-        #bom-nav-btn .nav-ic { font-size: 16px; width: 20px; text-align: center; }
-        #bom-nav-btn .nav-meta { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; }
-        #bom-nav-btn .nav-name { font-size: 13px; }
-        #bom-nav-btn .nav-note {
-            font-size: 10.5px; color: var(--text-faint); margin-top: 1px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            max-width: 100%;
-        }
-        #bom-nav-btn.active .nav-note { color: var(--accent); opacity: .65; }
-        body.sidebar-collapsed #bom-nav-btn .nav-meta { display: none; }
-        body.sidebar-collapsed #bom-nav-btn { justify-content: center; padding: 10px; }
-
-        /* ---------------- Global toast ---------------- */
-        #g-toast {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150%);
-            z-index: 9999; min-width: 300px; max-width: 90vw; padding: 14px 20px; border-radius: 16px;
-            color: #fff; box-shadow: var(--sh-lg); display: flex; align-items: center; gap: 16px;
-            opacity: 0; transition: transform .34s cubic-bezier(.2,.9,.3,1.2), opacity .34s; cursor: pointer;
-        }
-        #g-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-        #g-toast.ok { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-        #g-toast.warn { background: linear-gradient(135deg, #dc2626, #be123c); }
-        #g-toast .gt-ic { font-size: 26px; }
-        #g-toast .gt-main { flex: 1; min-width: 0; }
-        #g-toast .gt-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #g-toast .gt-sub { font-size: 12px; opacity: .78; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #g-toast .gt-loc { display: flex; gap: 10px; }
-        #g-toast .gt-chip { display: flex; flex-direction: column; align-items: center; padding: 6px 15px; border-radius: 12px; background: rgba(255,255,255,.16); }
-        #g-toast .gt-chip b { font-size: 21px; font-weight: 800; line-height: 1; }
-        #g-toast .gt-chip span { font-size: 10px; opacity: .75; margin-top: 3px; letter-spacing: .5px; }
-    </style>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('ui-theme');
+                if (saved === 'dark' || saved === 'light') {
+                    document.documentElement.dataset.theme = saved;
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
 </head>
 
 <body>
+    <!-- ==================== 侧边栏 ==================== -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <span class="logo-badge">◆</span>
+            <span class="logo-badge" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M12 2 2 7l10 5 10-5-10-5Z"></path>
+                    <path d="m2 17 10 5 10-5"></path>
+                    <path d="m2 12 10 5 10-5"></path>
+                </svg>
+            </span>
             <div class="brand-copy">
                 <div class="brand-title">个人元件库</div>
                 <div class="brand-subtitle">ITEM LIBRARY</div>
             </div>
-            <button type="button" class="sidebar-toggle" id="sidebar-toggle" title="收起导航" aria-label="收起导航">
-                <span>‹</span>
+            <button type="button" class="icon-square-btn sidebar-toggle" id="sidebar-toggle" title="收起导航" aria-label="收起导航">
+                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
             </button>
         </div>
-        <div class="nav-section-label">仓库</div>
-        <nav class="nav-menu" id="repo-bar" aria-label="仓库切换">
-            <!-- 仓库 tab 由 JS 动态注入 -->
+
+        <!-- 仓库切换 -->
+        <div class="repo-block">
+            <div class="repo-block-head">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7.5V16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5"></path>
+                    <path d="M4 7.5 6 4h12l2 3.5"></path>
+                    <path d="M4 7.5h16"></path>
+                </svg>
+                <span>当前仓库</span>
+            </div>
+            <div class="repo-switch-row">
+                <select class="repo-select" id="repo-select" aria-label="切换元件仓库" title="切换元件仓库"></select>
+                <button type="button" class="repo-add-btn" id="repo-add-btn" title="新建仓库" aria-label="新建仓库">+</button>
+            </div>
+        </div>
+
+        <div class="nav-section-label">工作区</div>
+        <nav class="nav-menu" aria-label="主导航">
+            <button type="button" class="nav-item active" data-target="management-panel" title="元件库">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                    <path d="m3.3 7 8.7 5 8.7-5"></path>
+                    <path d="M12 22V12"></path>
+                </svg>
+                <span class="nav-label">元件库</span>
+                <span class="nav-badge" id="nav-count-badge">0</span>
+            </button>
+            <button type="button" class="nav-item" data-target="boxmap-panel" title="料盒视图">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+                    <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+                    <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+                    <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+                </svg>
+                <span class="nav-label">料盒视图</span>
+            </button>
+            <button type="button" class="nav-item" data-target="bom-panel" title="BOM 交互">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="16" height="16" x="4" y="4" rx="2"></rect>
+                    <rect width="6" height="6" x="9" y="9" rx="1"></rect>
+                    <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"></path>
+                </svg>
+                <span class="nav-label">BOM 交互</span>
+            </button>
         </nav>
-        <div class="repo-actions">
-            <button type="button" class="repo-add-btn" id="repo-add-btn" title="新建仓库">
-                <span>＋</span><span>新建仓库</span>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-block">
+            <div class="nav-section-label" style="padding: 0 0 6px;">交互式 BOM</div>
+            <button type="button" class="import-btn" id="sidebar-import-bom-btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" x2="12" y1="3" y2="15"></line>
+                </svg>
+                <span>导入立创EDA BOM</span>
             </button>
-        </div>
-        <div class="import-row">
-            <div class="nav-section-label" style="padding-left:10px;">交互式 BOM</div>
-            <button type="button" class="nav-item import-btn" id="bom-nav-btn" title="BOM 交互" style="margin-bottom:6px;">
-                <span class="nav-ic">🧩</span>
-                <span class="nav-meta">
-                    <span class="nav-name">BOM 交互</span>
-                    <span class="nav-note">点亮立创EDA 离线 BOM</span>
-                </span>
-            </button>
-            <button class="import-btn" onclick="document.getElementById('bom-upload-input').click()">
-                <span>📥</span><span>导入 立创EDA BOM</span>
-            </button>
-            <input type="file" id="bom-upload-input" style="display:none" accept=".html" onchange="handleBomUpload(event)">
+            <input type="file" id="bom-upload-input" hidden accept=".html">
             <div id="bom-status-text">支持立创EDA离线交互式BOM</div>
         </div>
+
+        <!-- 硬件点灯主控 -->
+        <div class="serial-card" id="serial-card">
+            <div class="serial-head">
+                <span class="serial-dot" id="serial-dot"></span>
+                <span class="serial-status-text" id="serial-status-text">主控未连接</span>
+            </div>
+            <div class="serial-sub" id="serial-sub-text">Web Serial · 115200</div>
+            <button type="button" class="serial-btn" id="itemlib-serial-button" title="连接或断开点灯主控串口">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 22v-5"></path>
+                    <path d="M9 8V2"></path>
+                    <path d="M15 8V2"></path>
+                    <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>
+                </svg>
+                <span class="btn-label">连接点灯主控</span>
+            </button>
+        </div>
+
         <div class="sidebar-footer">
-            <div class="stat-pill"><span>元件总数</span><b id="stat-count">0</b></div>
+            <div class="sidebar-tools-row">
+                <button type="button" class="tool-mini-btn" id="theme-toggle-btn" title="切换浅色/深色主题">
+                    <svg class="icon icon-sm" id="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="icon icon-sm" id="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                    <span class="btn-label" id="theme-toggle-label">深色</span>
+                </button>
+                <button type="button" class="tool-mini-btn" id="export-json-btn" title="导出元件库 JSON 备份">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" x2="12" y1="15" y2="3"></line>
+                    </svg>
+                    <span class="btn-label">备份</span>
+                </button>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-pill" title="元件总条数"><span>元件</span><b id="stat-count">0</b></div>
+                <div class="stat-pill" title="当前料盒数"><span>料盒</span><b id="stat-boxes">0</b></div>
+                <button type="button" class="stat-pill conflict-pill" id="stat-conflict-pill" hidden title="点击筛选货位冲突元件">
+                    <span>货位冲突</span><b id="stat-conflicts">0</b>
+                </button>
+            </div>
         </div>
     </aside>
 
     <div id="sidebar-resizer" class="resizer horizontal"></div>
 
+    <!-- ==================== 主内容区 ==================== -->
     <main class="main-content">
-        <!-- ===================== 元件库 ===================== -->
+        <!-- ===================== 1. 元件库 ===================== -->
         <div id="management-panel" class="page-panel active">
-            <div class="card form-section" id="form-section">
+            <section class="card form-section" id="form-section" aria-label="录入与编辑元件">
                 <div class="card-head">
                     <div class="card-head-row">
-                        <h2>录入 / 编辑元件</h2>
-                        <button type="button" class="panel-toggle" id="form-toggle" title="收起录入面板" aria-label="收起录入面板">
-                            <span>‹</span>
+                        <div class="form-mode-row">
+                            <span class="mode-badge" id="form-mode-badge">新增模式</span>
+                            <button type="button" class="text-link-btn" id="exit-edit-btn" hidden>退出编辑</button>
+                        </div>
+                        <button type="button" class="icon-square-btn panel-toggle" id="form-toggle" title="收起录入面板" aria-label="收起录入面板">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                <path d="m15 18-6-6 6-6"></path>
+                            </svg>
                         </button>
                     </div>
-                    <p>每个元件对应一个 料盒(box_id) 与 位置(pos_id)</p>
+                    <h2 id="form-title">录入新元件</h2>
+                    <p id="form-subtitle">每个元件对应一个 料盒(box_id) 与 位置(pos_id)</p>
                 </div>
-                <div class="form-rail-label">录入元件</div>
+                <div class="form-rail-label" id="form-rail-label">录入元件</div>
+
                 <div class="form-body">
                     <form id="add-form">
                         <div class="field">
-                            <label for="comp_name">元件名称（唯一 ID）</label>
+                            <div class="label-row">
+                                <label for="comp_name">元件名称（唯一 ID）</label>
+                                <button type="button" class="text-link-btn" id="regen-id-btn" title="重新生成 5 位随机 ID">随机 ID</button>
+                            </div>
                             <input type="text" id="comp_name" placeholder="自动生成…" required>
                         </div>
 
-                        <div class="two-col" style="margin-bottom:14px;">
+                        <div class="two-col">
                             <div class="field">
                                 <label for="box_id">料盒 box_id</label>
-                                <input type="number" id="box_id" placeholder="1" required>
+                                <input type="number" id="box_id" placeholder="1" min="0" required>
                             </div>
                             <div class="field">
                                 <label for="led_id">位置 pos_id</label>
-                                <input type="number" id="led_id" placeholder="1" required>
+                                <input type="number" id="led_id" placeholder="1" min="0" required>
                             </div>
+                        </div>
+
+                        <div class="slot-hint" id="slot-hint">
+                            <span class="slot-hint-msg" id="slot-hint-msg">输入料盒与位置编号后自动检查空位</span>
+                            <button type="button" class="slot-fill-btn" id="fill-empty-slot-btn" hidden>填入首个空位</button>
                         </div>
 
                         <div class="field">
                             <div class="label-row">
                                 <label for="parameter">参数 parameter</label>
                                 <div class="chips">
-                                    <span class="chip-btn" data-unit="R">R</span>
-                                    <span class="chip-btn" data-unit="K">K</span>
-                                    <span class="chip-btn" data-unit="pF">pF</span>
-                                    <span class="chip-btn" data-unit="nF">nF</span>
-                                    <span class="chip-btn" data-unit="uF">uF</span>
-                                    <span class="chip-btn" data-unit="nH">nH</span>
-                                    <span class="chip-btn" data-unit="uH">uH</span>
+                                    <button type="button" class="chip-btn" data-unit="R">R</button>
+                                    <button type="button" class="chip-btn" data-unit="K">K</button>
+                                    <button type="button" class="chip-btn" data-unit="M">M</button>
+                                    <button type="button" class="chip-btn" data-unit="pF">pF</button>
+                                    <button type="button" class="chip-btn" data-unit="nF">nF</button>
+                                    <button type="button" class="chip-btn" data-unit="uF">uF</button>
+                                    <button type="button" class="chip-btn" data-unit="nH">nH</button>
+                                    <button type="button" class="chip-btn" data-unit="uH">uH</button>
                                 </div>
                             </div>
                             <div class="input-with-btn">
@@ -732,10 +227,10 @@
                             <div class="label-row">
                                 <label for="footprint">封装 footprint</label>
                                 <div class="chips">
-                                    <span class="chip-btn" data-fp="0402">0402</span>
-                                    <span class="chip-btn" data-fp="0603">0603</span>
-                                    <span class="chip-btn" data-fp="0805">0805</span>
-                                    <span class="chip-btn" data-fp="1206">1206</span>
+                                    <button type="button" class="chip-btn" data-fp="0402">0402</button>
+                                    <button type="button" class="chip-btn" data-fp="0603">0603</button>
+                                    <button type="button" class="chip-btn" data-fp="0805">0805</button>
+                                    <button type="button" class="chip-btn" data-fp="1206">1206</button>
                                 </div>
                             </div>
                             <input type="text" id="footprint" placeholder="0603">
@@ -745,65 +240,75 @@
                             <div class="label-row">
                                 <label for="voltage">电压 voltage</label>
                                 <div class="chips">
-                                    <span class="chip-btn" data-volt="6.3V">6.3V</span>
-                                    <span class="chip-btn" data-volt="10V">10V</span>
-                                    <span class="chip-btn" data-volt="16V">16V</span>
-                                    <span class="chip-btn" data-volt="25V">25V</span>
-                                    <span class="chip-btn" data-volt="50V">50V</span>
-                                    <span class="chip-btn" data-volt="100V">100V</span>
+                                    <button type="button" class="chip-btn" data-volt="6.3V">6.3V</button>
+                                    <button type="button" class="chip-btn" data-volt="10V">10V</button>
+                                    <button type="button" class="chip-btn" data-volt="16V">16V</button>
+                                    <button type="button" class="chip-btn" data-volt="25V">25V</button>
+                                    <button type="button" class="chip-btn" data-volt="50V">50V</button>
+                                    <button type="button" class="chip-btn" data-volt="100V">100V</button>
                                 </div>
                             </div>
                             <input type="text" id="voltage" placeholder="16V">
                         </div>
 
                         <div class="field">
-                            <label for="image_url">元件图片（立创搜索后自动保存）</label>
-                            <div class="image-field-row">
-                                <img id="component-image-preview" alt="元件图片预览" hidden>
-                                <input type="text" id="image_url" placeholder="尚未获取图片" readonly>
-                                <button type="button" class="icon-btn del" id="clear-image-btn" title="移除图片">✕</button>
-                            </div>
-                        </div>
-
-                        <div class="field">
-                            <label for="substitute-search">可替换料（可多选）</label>
-                            <div class="substitute-picker" id="substitute-picker">
-                                <div class="substitute-selected" id="substitute-selected"></div>
-                                <input type="text" id="substitute-search" autocomplete="off" placeholder="输入名称、型号或参数筛选">
-                                <div class="substitute-options" id="substitute-options"></div>
-                            </div>
-                        </div>
-
-                        <div class="field">
                             <label for="note">备注 note</label>
-                            <textarea id="note" placeholder="可选：用途、来源等"></textarea>
+                            <textarea id="note" placeholder="可选：用途、来源、替代料…"></textarea>
                         </div>
 
                         <div class="btn-row">
                             <button type="submit" class="btn btn-primary" id="add-btn">＋ 添加为新元件</button>
-                            <button type="button" class="btn btn-amber" id="update-btn">更新</button>
+                            <button type="button" class="btn btn-amber" id="update-btn">保存修改</button>
                         </div>
                     </form>
                 </div>
-            </div>
+            </section>
 
             <div id="form-resizer" class="resizer horizontal"></div>
 
-            <div class="card list-section">
+            <section class="card list-section" aria-label="元件列表">
                 <div class="toolbar" role="search" aria-label="搜索元件">
                     <div class="search-primary-row">
                         <div class="global-search" id="global-search-wrap">
-                            <span class="search-icon">⌕</span>
+                            <span class="search-icon" aria-hidden="true">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <path d="m21 21-4.3-4.3"></path>
+                                </svg>
+                            </span>
                             <input type="text" id="search-query" autocomplete="off"
-                                placeholder="搜索名称、参数、封装、料盒或备注；空格可组合多个条件">
-                            <kbd class="search-shortcut">/</kbd>
+                                placeholder="搜索名称、参数、封装、料盒(box:1)或备注；空格组合多条件">
+                            <kbd class="search-shortcut" title="按 / 聚焦搜索">/</kbd>
                             <button type="button" class="input-clear" id="clear-query-btn" title="清除关键词" aria-label="清除关键词">×</button>
                         </div>
                         <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="advanced-search">
-                            <span>筛选</span><span class="filter-count" id="filter-count" data-count="0"></span><span id="filter-chevron">⌄</span>
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                            </svg>
+                            <span>筛选</span>
+                            <span class="filter-count" id="filter-count" data-count="0"></span>
+                            <span id="filter-chevron">⌄</span>
                         </button>
-                        <button type="button" class="clear-search" id="clear-search-btn" disabled>全部清空</button>
+                        <button type="button" class="clear-search" id="clear-search-btn" disabled>清空</button>
+                        <div class="view-switcher" role="group" aria-label="列表视图切换">
+                            <button type="button" class="view-btn active" data-view="cards" title="卡片视图" aria-label="卡片视图">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                    <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+                                    <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+                                    <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+                                    <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+                                </svg>
+                            </button>
+                            <button type="button" class="view-btn" data-view="table" title="紧凑表格视图" aria-label="紧凑表格视图">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                    <path d="M3 6h18M3 12h18M3 18h18"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
+
+                    <div class="box-pills-row" id="box-pills-row" aria-label="快捷料盒筛选"></div>
+
                     <div class="advanced-search" id="advanced-search" hidden>
                         <div class="filter-grid">
                             <div class="filter-field">
@@ -819,12 +324,8 @@
                                 <input type="text" id="search-footprint" placeholder="0603">
                             </div>
                             <div class="filter-field">
-                                <label for="search-box">料盒号</label>
-                                <input type="text" id="search-box" inputmode="numeric" placeholder="如 4">
-                            </div>
-                            <div class="filter-field">
-                                <label for="search-pos">位置号</label>
-                                <input type="text" id="search-pos" inputmode="numeric" placeholder="如 38">
+                                <label for="search-boxid">料盒 / 位置</label>
+                                <input type="text" id="search-boxid" placeholder="如 4/38">
                             </div>
                             <div class="filter-field">
                                 <label for="search-note">备注</label>
@@ -844,1369 +345,132 @@
                             <span class="range-hint" id="range-hint">支持 R/K/M、p/n/u 等单位</span>
                         </div>
                     </div>
+
                     <div class="active-filters" id="active-filters"></div>
+
                     <div class="toolbar-footer">
                         <div class="result-summary" id="result-summary">正在加载元件…</div>
                         <div class="sort-group" id="sort-selector">
-                            <button type="button" class="sort-badge active" data-criteria="led">位置</button>
-                            <button type="button" class="sort-badge" data-criteria="parameter">参数</button>
+                            <button type="button" class="sort-badge active" data-criteria="parameter">参数</button>
                             <button type="button" class="sort-badge" data-criteria="box">料盒</button>
+                            <button type="button" class="sort-badge" data-criteria="led">位置</button>
                             <button type="button" class="sort-badge" data-criteria="key">名称</button>
                         </div>
-                        <button type="button" class="dir-toggle" id="dir-toggle-btn"><span id="dir-icon">↑</span><span id="dir-text">正序</span></button>
-                    </div>
-                    <div class="batch-toolbar" aria-label="批量更新立创内容">
-                        <span class="batch-count" id="batch-count">已选 0 项</span>
-                        <button type="button" class="btn btn-ghost" id="batch-select-visible">全选筛选结果</button>
-                        <button type="button" class="btn btn-ghost" id="batch-clear-selection" disabled>清空选择</button>
-                        <button type="button" class="btn btn-green" id="batch-search-lcsc" disabled>搜索所选元件</button>
-                        <div class="batch-preview" id="batch-lcsc-preview"></div>
-                        <button type="button" class="btn btn-primary" id="batch-apply-lcsc" disabled>更新搜索成功项</button>
+                        <button type="button" class="dir-toggle" id="dir-toggle-btn">
+                            <span id="dir-icon">↑</span><span id="dir-text">正序</span>
+                        </button>
                     </div>
                 </div>
+
+                <div class="swap-banner" id="swap-banner" hidden>
+                    <span id="swap-banner-text">交换模式：请点击另一个元件完成位置互换</span>
+                    <button type="button" class="btn btn-sm btn-ghost" id="cancel-swap-btn">取消 (Esc)</button>
+                </div>
+
                 <div id="list-container">
                     <ul id="component-list"></ul>
+                    <div id="component-table-wrap" class="comp-table-wrap" hidden>
+                        <table class="comp-table">
+                            <thead>
+                                <tr>
+                                    <th>参数 / 型号</th>
+                                    <th>封装</th>
+                                    <th>ID</th>
+                                    <th>货位 (BOX / POS)</th>
+                                    <th>规格标签</th>
+                                    <th>备注</th>
+                                    <th style="text-align:right;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="component-table-body"></tbody>
+                        </table>
+                    </div>
                 </div>
+            </section>
+        </div>
+
+        <!-- ===================== 2. 料盒视图 (9x9) ===================== -->
+        <div id="boxmap-panel" class="page-panel">
+            <div class="boxmap-header-card">
+                <div class="box-tabs" id="boxmap-tabs"></div>
+                <div class="boxmap-controls">
+                    <div class="boxmap-search">
+                        <input type="text" id="boxmap-search-input" placeholder="盒内搜索高亮 (如 10K / 0402)…">
+                    </div>
+                    <label class="toggle-check" title="点击已占用货位时若已连接串口则自动点灯">
+                        <input type="checkbox" id="boxmap-auto-light" checked>
+                        <span>点击即点灯</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="boxmap-body">
+                <div class="boxmap-grid-card">
+                    <div class="boxmap-legend">
+                        <span class="legend-item"><span class="legend-swatch filled"></span>已存放</span>
+                        <span class="legend-item"><span class="legend-swatch empty"></span>空位（点击直接录入）</span>
+                        <span class="legend-item"><span class="legend-swatch conflict"></span>货位冲突</span>
+                        <span class="legend-item"><span class="legend-swatch match"></span>搜索命中</span>
+                        <span id="boxmap-summary" style="margin-left:auto;font-family:var(--mono);"></span>
+                    </div>
+                    <div class="slot-grid" id="slot-grid"></div>
+                    <div class="extra-slots-wrap" id="extra-slots-wrap" hidden>
+                        <div class="extra-slots-title">超出 1–81 范围的货位</div>
+                        <div class="slot-grid" id="extra-slot-grid"></div>
+                    </div>
+                </div>
+
+                <aside class="boxmap-inspector" aria-label="货位详情">
+                    <div class="card-head">
+                        <div class="card-head-row">
+                            <h2 id="inspector-title">货位详情</h2>
+                            <button type="button" class="btn btn-sm btn-primary" id="inspector-locate-btn" hidden>点灯定位</button>
+                        </div>
+                        <p id="inspector-subtitle">点击左侧任意格子查看详情或录入</p>
+                    </div>
+                    <div class="inspector-body" id="inspector-body">
+                        <div class="inspector-empty">从左侧 9×9 网格选择一个货位</div>
+                    </div>
+                </aside>
             </div>
         </div>
 
-        <!-- ===================== BOM ===================== -->
+        <!-- ===================== 3. BOM 交互 ===================== -->
         <div id="bom-panel" class="page-panel">
-            <iframe id="bom-frame" src="about:blank"></iframe>
+            <div class="bom-topbar">
+                <div class="bom-file-meta">
+                    <span>当前 BOM：</span>
+                    <span class="bom-file-name" id="bom-file-name">加载中…</span>
+                    <span class="bom-file-size" id="bom-file-size">--</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-ghost" id="bom-topbar-import-btn">导入新 BOM</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="bom-topbar-refresh-btn">刷新视图</button>
+                <div class="bom-last-match" id="bom-last-match">
+                    <span style="color:var(--text-faint);">点击 BOM 行或 2D/3D 器件自动查询货位</span>
+                </div>
+            </div>
+            <iframe id="bom-frame" src="about:blank" title="交互式 BOM"></iframe>
         </div>
     </main>
 
-    <div id="g-toast"></div>
+    <!-- 全局定位提示框 -->
+    <div id="g-toast" role="status" aria-live="polite"></div>
 
-    <dialog id="repo-dialog">
-        <form method="dialog" class="repo-dialog-box" id="repo-dialog-form">
-            <h3 id="repo-dialog-title">新建仓库</h3>
-            <p id="repo-dialog-subtitle">仓库之间相互独立,搜索/添加/删除只在当前仓库生效。</p>
-            <div class="field">
-                <label for="repo-dialog-name">仓库名称</label>
-                <input type="text" id="repo-dialog-name" maxlength="40" required placeholder="如:螺丝 / 机械零件">
+    <!-- 右下角操作提示栈 -->
+    <div id="action-toasts" class="action-toasts" aria-live="polite"></div>
+
+    <!-- 应用内确认弹窗 -->
+    <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-card">
+            <h3 class="modal-title" id="confirm-title">确认操作</h3>
+            <p class="modal-message" id="confirm-message"></p>
+            <pre class="modal-detail" id="confirm-detail" hidden></pre>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="confirm-cancel-btn">取消</button>
+                <button type="button" class="btn btn-primary" id="confirm-ok-btn">确认</button>
             </div>
-            <div class="field">
-                <label for="repo-dialog-note">备注 (可选)</label>
-                <textarea id="repo-dialog-note" maxlength="200" placeholder="如:螺丝、螺母、轴承" style="min-height:54px;"></textarea>
-            </div>
-            <div class="repo-dialog-error" id="repo-dialog-error"></div>
-            <div class="btn-row">
-                <button type="button" class="btn btn-ghost" id="repo-dialog-cancel">取消</button>
-                <button type="submit" class="btn btn-primary" id="repo-dialog-submit">创建</button>
-            </div>
-        </form>
-    </dialog>
-
-    <script>
-        /* ==================== 全局状态 ==================== */
-        const list = document.getElementById('component-list');
-        const listContainer = document.getElementById('list-container');
-        const form = document.getElementById('add-form');
-        const compNameInput = document.getElementById('comp_name');
-        const paramInput = document.getElementById('parameter');
-        const boxIdInput = document.getElementById('box_id');
-        const ledIdInput = document.getElementById('led_id');
-        const voltageInput = document.getElementById('voltage');
-        const footprintInput = document.getElementById('footprint');
-        const noteInput = document.getElementById('note');
-        const imageUrlInput = document.getElementById('image_url');
-        const componentImagePreview = document.getElementById('component-image-preview');
-        const substituteSearchInput = document.getElementById('substitute-search');
-        const substituteOptions = document.getElementById('substitute-options');
-        const substituteSelected = document.getElementById('substitute-selected');
-        const repoBar = document.getElementById('repo-bar');
-        const DEFAULT_REPO_ID = 'electronics';
-        let allComponents = {};
-        let allRepos = [];
-        let currentRepoId = localStorage.getItem('itemlib-repo-id') || DEFAULT_REPO_ID;
-        let selectedSubstitutes = new Set();
-        let batchSelectedComponents = new Set();
-        let batchLcscResults = [];
-        let batchSearchRunning = false;
-        let selectedParamUnit = '';
-        let currentSortCriteria = 'led';
-        let currentSortDirection = 'asc';
-        let swapPendingKey = null;
-        const searchFilters = { query: '', parameter: '', voltage: '', footprint: '', box: '', pos: '', note: '', min: '', max: '' };
-        const searchFilterLabels = {
-            query: '关键词', parameter: '参数', voltage: '电压', footprint: '封装',
-            box: '料盒号', pos: '位置号', note: '备注', min: '最小值', max: '最大值'
-        };
-        let filterTimer = null;
-        let componentsRequestSeq = 0;
-        let filteredComponents = [];
-        let renderedComponentCount = 0;
-        const COMPONENT_BATCH_SIZE = 72;
-
-        /* ==================== 仓库 + 视图切换 ==================== */
-        const pagePanels = document.querySelectorAll('.page-panel');
-        const bomFrame = document.getElementById('bom-frame');
-        const sidebarToggle = document.getElementById('sidebar-toggle');
-        const managementPanel = document.getElementById('management-panel');
-        const formToggle = document.getElementById('form-toggle');
-
-        // 给当前 fetch 路径自动附加 ?repo=<id>,空 id 时让后端走默认仓库。
-        function api(path) {
-            if (!path.startsWith('/')) path = '/' + path;
-            if (!currentRepoId) return path;
-            return path + (path.includes('?') ? '&' : '?') + 'repo=' + encodeURIComponent(currentRepoId);
-        }
-
-        function persistUiState(key, value) {
-            // 避免同步 localStorage I/O 阻塞本次点击的布局更新。
-            setTimeout(() => localStorage.setItem(key, value), 0);
-        }
-        function setSidebarCollapsed(collapsed) {
-            document.body.classList.toggle('sidebar-collapsed', collapsed);
-            sidebarToggle.title = collapsed ? '展开导航' : '收起导航';
-            sidebarToggle.setAttribute('aria-label', sidebarToggle.title);
-            persistUiState('ui-sidebar-collapsed', collapsed ? '1' : '0');
-        }
-        function setFormCollapsed(collapsed) {
-            managementPanel.classList.toggle('form-collapsed', collapsed);
-            formToggle.title = collapsed ? '展开录入面板' : '收起录入面板';
-            formToggle.setAttribute('aria-label', formToggle.title);
-            persistUiState('ui-form-collapsed', collapsed ? '1' : '0');
-        }
-        sidebarToggle.addEventListener('click', () => setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed')));
-        formToggle.addEventListener('click', () => setFormCollapsed(!managementPanel.classList.contains('form-collapsed')));
-        document.getElementById('bom-nav-btn').addEventListener('click', () => showPage('bom-panel'));
-
-        function showPage(targetId) {
-            pagePanels.forEach(p => p.classList.toggle('active', p.id === targetId));
-            // BOM 入口有自己的 active 样式;仓库 tab 没有 target,自身已经独立高亮。
-            const bomBtn = document.getElementById('bom-nav-btn');
-            if (bomBtn) bomBtn.classList.toggle('active', targetId === 'bom-panel');
-            if (targetId === 'bom-panel') {
-                // BOM 仅在仓库元数据加载后才有 src,iframe 未加载时补一次 src。
-                if (!bomFrame.src || bomFrame.src === 'about:blank' || bomFrame.src.endsWith('/about:blank')) {
-                    bomFrame.src = '/bom_view';
-                }
-            }
-        }
-
-        function renderRepoBar() {
-            repoBar.innerHTML = '';
-
-            // 每个仓库都是一个 tab;点击切到对应仓库,长按显示编辑按钮。
-            // BOM tab 单独放在仓库列表之后,仅在当前仓库是 electronics 时显示。
-            for (const repo of allRepos) {
-                const isActive = repo.id === currentRepoId;
-                const tab = document.createElement('button');
-                tab.type = 'button';
-                tab.className = 'nav-item' + (isActive ? ' active' : '');
-                tab.dataset.repoId = repo.id;
-                tab.title = repo.name || repo.id;
-                tab.innerHTML = `
-                    <span class="nav-ic">📦</span>
-                    <span class="nav-meta">
-                        <span class="nav-name">${escapeHtml(repo.name || repo.id)}</span>
-                        <span class="nav-note">${escapeHtml(repo.note || (repo.id === DEFAULT_REPO_ID ? '默认仓库' : '点击切换到此仓库'))}</span>
-                    </span>
-                    ${isActive ? '<button type="button" class="repo-edit-btn" data-repo-action="edit" title="编辑仓库 (重命名/备注)">✎</button>' : ''}
-                `;
-                tab.addEventListener('click', e => {
-                    if (e.target.closest('[data-repo-action="edit"]')) {
-                        e.stopPropagation();
-                        openRepoDialog('edit', repo);
-                        return;
-                    }
-                    if (isActive) {
-                        // 已在当前仓库,但用户可能在 BOM 页里 — 仍切回元件库视图。
-                        showPage('management-panel');
-                        return;
-                    }
-                    switchRepo(repo.id);
-                });
-                repoBar.appendChild(tab);
-            }
-        }
-
-        async function loadRepos({ silent = false } = {}) {
-            try {
-                const response = await fetch('/api/repos');
-                const text = await response.text();
-                const repos = text ? JSON.parse(text) : [];
-                if (!Array.isArray(repos)) throw new Error('仓库数据格式异常');
-                allRepos = repos;
-                // 持久化的仓库可能已被删除,此时回退到第一个 (默认仓库总是存在)。
-                if (!allRepos.find(r => r.id === currentRepoId)) {
-                    currentRepoId = allRepos[0]?.id || DEFAULT_REPO_ID;
-                    localStorage.setItem('itemlib-repo-id', currentRepoId);
-                }
-                return allRepos;
-            } catch (error) {
-                if (!silent) console.error('加载仓库列表失败:', error);
-                allRepos = [];
-                return [];
-            }
-        }
-
-        async function createRepo({ name, note }) {
-            const response = await fetch('/api/repos', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, note }),
-            });
-            return readApiJson(response, '新建仓库');
-        }
-
-        async function updateRepo(repoId, payload) {
-            const response = await fetch('/api/repos/' + encodeURIComponent(repoId), {
-                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
-            return readApiJson(response, '编辑仓库');
-        }
-
-        async function deleteRepo(repoId) {
-            const response = await fetch('/api/repos/' + encodeURIComponent(repoId), {
-                method: 'DELETE',
-            });
-            return readApiJson(response, '删除仓库');
-        }
-
-        // -------- 仓库对话框 --------
-        const repoDialog = document.getElementById('repo-dialog');
-        const repoDialogForm = document.getElementById('repo-dialog-form');
-        const repoDialogTitle = document.getElementById('repo-dialog-title');
-        const repoDialogSubtitle = document.getElementById('repo-dialog-subtitle');
-        const repoDialogName = document.getElementById('repo-dialog-name');
-        const repoDialogNote = document.getElementById('repo-dialog-note');
-        const repoDialogError = document.getElementById('repo-dialog-error');
-        const repoDialogSubmit = document.getElementById('repo-dialog-submit');
-        const repoDialogCancel = document.getElementById('repo-dialog-cancel');
-        let repoDialogMode = 'create';
-        let repoDialogTargetId = null;
-
-        function showRepoDialogError(msg) {
-            repoDialogError.textContent = msg;
-            repoDialogError.classList.add('show');
-        }
-        function clearRepoDialogError() {
-            repoDialogError.textContent = '';
-            repoDialogError.classList.remove('show');
-        }
-        function openRepoDialog(mode, repo) {
-            repoDialogMode = mode;
-            repoDialogTargetId = repo ? repo.id : null;
-            clearRepoDialogError();
-            if (mode === 'edit' && repo) {
-                repoDialogTitle.textContent = '编辑仓库';
-                repoDialogSubtitle.textContent = '重命名仓库或修改备注;仓库 id 不能修改。';
-                repoDialogName.value = repo.name || '';
-                repoDialogNote.value = repo.note || '';
-                repoDialogSubmit.textContent = '保存';
-            } else {
-                repoDialogTitle.textContent = '新建仓库';
-                repoDialogSubtitle.textContent = '仓库之间相互独立,搜索/添加/删除只在当前仓库生效。';
-                repoDialogName.value = '';
-                repoDialogNote.value = '';
-                repoDialogSubmit.textContent = '创建';
-            }
-            if (typeof repoDialog.showModal === 'function') repoDialog.showModal();
-            else repoDialog.setAttribute('open', '');
-            setTimeout(() => repoDialogName.focus(), 0);
-        }
-        function closeRepoDialog() {
-            if (typeof repoDialog.close === 'function') repoDialog.close();
-            else repoDialog.removeAttribute('open');
-        }
-        repoDialogCancel.addEventListener('click', closeRepoDialog);
-        repoDialog.addEventListener('click', e => {
-            // 点击 backdrop 关闭
-            if (e.target === repoDialog) closeRepoDialog();
-        });
-        repoDialogForm.addEventListener('submit', async e => {
-            e.preventDefault();
-            clearRepoDialogError();
-            const name = repoDialogName.value.trim();
-            const note = repoDialogNote.value.trim();
-            if (!name) return showRepoDialogError('仓库名称不能为空');
-            repoDialogSubmit.disabled = true;
-            try {
-                let result;
-                if (repoDialogMode === 'edit' && repoDialogTargetId) {
-                    result = await updateRepo(repoDialogTargetId, { name, note });
-                } else {
-                    result = await createRepo({ name, note });
-                }
-                if (!result.success) throw new Error(result.error || '操作失败');
-                await loadRepos({ silent: true });
-                if (repoDialogMode === 'create') {
-                    currentRepoId = result.repo.id;
-                    localStorage.setItem('itemlib-repo-id', currentRepoId);
-                } else {
-                    // 名字改了之后如果其他位置引用了 name 也要同步,这里只是标签展示。
-                }
-                renderRepoBar();
-                await loadComponents();
-                closeRepoDialog();
-            } catch (error) {
-                showRepoDialogError(error.message || '操作失败');
-            } finally {
-                repoDialogSubmit.disabled = false;
-            }
-        });
-
-        document.getElementById('repo-add-btn').addEventListener('click', () => openRepoDialog('create'));
-
-        // 切到其他仓库前,如果用户编辑了一堆未保存的修改,这里可以选择性加确认;
-        // 当前的设计是无脑切换,符合「仓库即子页面」的轻量语义。
-        async function switchRepo(repoId) {
-            if (repoId === currentRepoId) return;
-            currentRepoId = repoId;
-            localStorage.setItem('itemlib-repo-id', currentRepoId);
-            renderRepoBar();
-            // 切仓库后重置搜索状态,避免旧仓库的筛选条件误导新仓库。
-            for (const field of Object.keys(searchFilters)) setFilterValue(field, '', false);
-            // 仓库 tab 点击永远回到元件库视图 — 避免「在 BOM 里点仓库 tab 后留在空 BOM」的死角。
-            showPage('management-panel');
-            await loadComponents({ preserveScroll: false });
-        }
-
-        /* ==================== 拖动调节 ==================== */
-        function initResizer(resizerId, targetId, isSidebar) {
-            const resizer = document.getElementById(resizerId);
-            const target = document.getElementById(targetId);
-            let startX, startWidth;
-            resizer.addEventListener('mousedown', e => {
-                startX = e.clientX; startWidth = target.offsetWidth;
-                document.body.classList.add('is-resizing'); resizer.classList.add('resizing');
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('mouseup', onUp);
-            });
-            function onMove(e) {
-                let w = startWidth + (e.clientX - startX);
-                if (isSidebar) { w = Math.max(180, Math.min(360, w)); document.documentElement.style.setProperty('--sidebar-width', w + 'px'); }
-                else { w = Math.max(320, Math.min(620, w)); target.style.width = w + 'px'; }
-            }
-            function onUp() {
-                document.body.classList.remove('is-resizing'); resizer.classList.remove('resizing');
-                document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
-                localStorage.setItem('rz-' + resizerId, isSidebar
-                    ? getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width') : target.style.width);
-            }
-        }
-        initResizer('sidebar-resizer', 'sidebar', true);
-        initResizer('form-resizer', 'form-section', false);
-        window.addEventListener('DOMContentLoaded', () => {
-            const sw = localStorage.getItem('rz-sidebar-resizer');
-            if (sw) document.documentElement.style.setProperty('--sidebar-width', sw);
-            const fw = localStorage.getItem('rz-form-resizer');
-            if (fw) document.getElementById('form-section').style.width = fw;
-            setSidebarCollapsed(localStorage.getItem('ui-sidebar-collapsed') === '1');
-            setFormCollapsed(localStorage.getItem('ui-form-collapsed') === '1');
-        });
-
-        /* ==================== 工具函数 ==================== */
-        function generateRandomID() {
-            return Math.floor(Math.random() * 0x100000).toString(16).toUpperCase().padStart(5, '0');
-        }
-        function normalizeSearchText(value) {
-            return (value ?? '').toString().normalize('NFKC').trim().toLowerCase();
-        }
-        function safeImageUrl(value) {
-            const url = (value ?? '').toString().trim();
-            return /^https?:\/\//i.test(url) ? url : '';
-        }
-        function updateComponentImage(value) {
-            const url = safeImageUrl(value);
-            imageUrlInput.value = url;
-            componentImagePreview.src = url;
-            componentImagePreview.hidden = !url;
-        }
-
-        function syncBatchSelectionUi() {
-            const validNames = [...batchSelectedComponents].filter(name => name in allComponents);
-            batchSelectedComponents = new Set(validNames);
-            document.getElementById('batch-count').textContent = `已选 ${validNames.length} 项`;
-            document.getElementById('batch-clear-selection').disabled = validNames.length === 0;
-            document.getElementById('batch-search-lcsc').disabled = validNames.length === 0 || batchSearchRunning;
-            const successCount = batchLcscResults.filter(item => item.product && item.product.success).length;
-            document.getElementById('batch-apply-lcsc').disabled = successCount === 0 || batchSearchRunning;
-        }
-        function invalidateBatchLcscResults() {
-            batchLcscResults = [];
-            const preview = document.getElementById('batch-lcsc-preview');
-            preview.innerHTML = '';
-            preview.classList.remove('show');
-            syncBatchSelectionUi();
-        }
-
-        /* ==================== 手动选择替换料 ==================== */
-        function renderSubstitutePicker(filter = substituteSearchInput.value) {
-            const currentName = compNameInput.value.trim();
-            const query = normalizeSearchText(filter);
-            selectedSubstitutes = new Set([...selectedSubstitutes].filter(name => name in allComponents && name !== currentName));
-
-            substituteSelected.innerHTML = '';
-            for (const name of selectedSubstitutes) {
-                const chip = document.createElement('span');
-                chip.className = 'substitute-chip';
-                chip.append(document.createTextNode(`${allComponents[name]?.parameter || name} · ${name}`));
-                const remove = document.createElement('button');
-                remove.type = 'button'; remove.dataset.removeSubstitute = name; remove.title = '移除替换料'; remove.textContent = '×';
-                chip.appendChild(remove); substituteSelected.appendChild(chip);
-            }
-
-            substituteOptions.innerHTML = '';
-            const names = Object.keys(allComponents).filter(name => {
-                if (name === currentName) return false;
-                const item = allComponents[name];
-                return !query || [name, item.parameter, item.footprint, item.note]
-                    .some(value => normalizeSearchText(value).includes(query));
-            }).slice(0, 100);
-            if (!names.length) {
-                substituteOptions.innerHTML = '<div class="substitute-empty">没有匹配的元件</div>';
-                return;
-            }
-            for (const name of names) {
-                const label = document.createElement('label'); label.className = 'substitute-option';
-                const checkbox = document.createElement('input');
-                checkbox.type = 'checkbox'; checkbox.dataset.substitute = name; checkbox.checked = selectedSubstitutes.has(name);
-                const text = document.createElement('span');
-                const item = allComponents[name];
-                text.textContent = `${item.parameter || '—'} · ${item.footprint || '—'} · ${name}`;
-                label.append(checkbox, text); substituteOptions.appendChild(label);
-            }
-        }
-        substituteSearchInput.addEventListener('focus', () => {
-            renderSubstitutePicker(); substituteOptions.classList.add('open');
-        });
-        substituteSearchInput.addEventListener('input', () => {
-            renderSubstitutePicker(); substituteOptions.classList.add('open');
-        });
-        substituteOptions.addEventListener('change', event => {
-            const checkbox = event.target.closest('[data-substitute]');
-            if (!checkbox) return;
-            if (checkbox.checked) selectedSubstitutes.add(checkbox.dataset.substitute);
-            else selectedSubstitutes.delete(checkbox.dataset.substitute);
-            renderSubstitutePicker();
-        });
-        substituteSelected.addEventListener('click', event => {
-            const button = event.target.closest('[data-remove-substitute]');
-            if (!button) return;
-            selectedSubstitutes.delete(button.dataset.removeSubstitute); renderSubstitutePicker();
-        });
-        document.addEventListener('click', event => {
-            if (!event.target.closest('#substitute-picker')) substituteOptions.classList.remove('open');
-        });
-        compNameInput.addEventListener('input', () => renderSubstitutePicker());
-        document.getElementById('clear-image-btn').addEventListener('click', () => updateComponentImage(''));
-        function normalizePartNumber(value) {
-            return (value ?? '').toString().normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        }
-        function isEquivalentPartNumber(left, right) {
-            const a = normalizePartNumber(left), b = normalizePartNumber(right);
-            if (!a || !b) return false;
-            if (a === b) return true;
-
-            let prefixLength = 0;
-            const shorterLength = Math.min(a.length, b.length);
-            while (prefixLength < shorterLength && a[prefixLength] === b[prefixLength]) prefixLength++;
-
-            // 数字位发生变化通常代表芯片主型号不同，不能作为包装尾缀忽略。
-            if (prefixLength < shorterLength && /\d/.test(a[prefixLength]) && /\d/.test(b[prefixLength])) return false;
-
-            // 至少六位且覆盖较短型号的 2/3，允许末尾多位订购码、包装码不同。
-            return prefixLength >= 6 && prefixLength / shorterLength >= 2 / 3;
-        }
-        function parseElectronicValue(str) {
-            if (str == null || str === '') return null;
-            let s = str.toString().normalize('NFKC').trim()
-                .replace(/µ|μ/g, 'u')
-                .replace(/\s+/g, '')
-                .replace(/ohms?/gi, 'Ω')
-                .replace(/farads?/gi, 'F');
-
-            // 库参数可能带精度等说明，只提取开头带明确单位的主数值，避免从芯片型号中误取数字。
-            const valuePrefix = s.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[rRkKmMgGuUnNpP]\d*)?(?:[ΩFfHhVv])?)(?=$|[±+\-@/,;，；（(])/);
-            if (valuePrefix) s = valuePrefix[1];
-
-            // 4k7 / 4R7 / 2u2 等把单位写在小数点位置的常用标法。
-            const inline = s.match(/^([+-]?\d+)([rRkKmMgGuUnNpP])(\d+)(?:[ΩFfHhVv])?$/);
-            if (inline) {
-                const multiplier = unitMultiplier(inline[2]);
-                return multiplier == null ? null : parseFloat(`${inline[1]}.${inline[3]}`) * multiplier;
-            }
-
-            // 104 / 472 等 EIA 三位电容编码，按 pF 换算。
-            if (/^\d{3}$/.test(s)) {
-                return parseInt(s.slice(0, 2), 10) * Math.pow(10, parseInt(s[2], 10)) * 1e-12;
-            }
-
-            const regular = s.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))([pPnNuUmMkKgGrR]?)(?:[ΩFfHhVv])?$/);
-            if (!regular) return null;
-            const multiplier = unitMultiplier(regular[2]);
-            return multiplier == null ? null : parseFloat(regular[1]) * multiplier;
-        }
-        function unitMultiplier(unit) {
-            const units = {
-                '': 1, r: 1, R: 1, p: 1e-12, P: 1e-12, n: 1e-9, N: 1e-9,
-                u: 1e-6, U: 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6, g: 1e9, G: 1e9
-            };
-            return Object.prototype.hasOwnProperty.call(units, unit) ? units[unit] : null;
-        }
-        function isElectronicMatch(dataVal, searchVal) {
-            if (!searchVal || !searchVal.trim()) return true;
-            if (dataVal == null || dataVal === '') return false;
-            const a = parseElectronicValue(dataVal), b = parseElectronicValue(searchVal);
-            // 能解析成电子数值时采用等值匹配，避免“10k”误中“110k”，
-            // 以及 EIA 编码“104”误中型号文本中的 104。
-            if (b !== null) {
-                if (a === null) return false;
-                const mx = Math.max(a, b);
-                return mx === 0 ? a === b : Math.abs(a - b) / mx < 0.001;
-            }
-            return normalizeSearchText(dataVal).includes(normalizeSearchText(searchVal));
-        }
-        function isResistanceValue(value) {
-            const s = (value ?? '').toString().normalize('NFKC').trim();
-            // R、Ω、Ohm 都按电阻单位处理；K/M 数值本身也属于常见电阻标法。
-            return /(?:\d\s*(?:[rR](?:\d|\b)|[kKmMgG](?:\d|\b)|Ω)|ohms?)/i.test(s);
-        }
-        function matchesLocationId(value, queryValue) {
-            const query = normalizeSearchText(queryValue);
-            return !query || normalizeSearchText(value) === query;
-        }
-        function matchesGlobalQuery(key, d, query) {
-            const tokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
-            if (!tokens.length) return true;
-            const textFields = [
-                key, d.parameter, d.voltage, d.footprint, d.note, d.type,
-                d.category, d.brand, d.model, d.out_voltage, d.out_current,
-                ...(Array.isArray(d.substitutes) ? d.substitutes : []),
-                `box:${d.box_id}`, `pos:${d.led_id}`, `${d.box_id}/${d.led_id}`
-            ].map(normalizeSearchText);
-            const partNumberFields = [key, d.parameter, d.model];
-
-            return tokens.every(token => {
-                const prefix = token.match(/^(box|pos|fp|v):(.+)$/);
-                if (prefix) {
-                    const [, kind, value] = prefix;
-                    if (kind === 'box') return normalizeSearchText(d.box_id) === value;
-                    if (kind === 'pos') return normalizeSearchText(d.led_id) === value;
-                    if (kind === 'fp') return normalizeSearchText(d.footprint).includes(value);
-                    if (kind === 'v') return isElectronicMatch(d.voltage, value);
-                }
-                if (/^(?:r|ω|Ω|ohms?)$/i.test(token)) return isResistanceValue(d.parameter);
-                return textFields.some(field => field.includes(token))
-                    || partNumberFields.some(field => isEquivalentPartNumber(field, token))
-                    || isElectronicMatch(d.parameter, token)
-                    || isElectronicMatch(d.voltage, token);
-            });
-        }
-
-        /* ==================== 加载 & 渲染列表 ==================== */
-        function captureListPosition() {
-            const containerRect = listContainer.getBoundingClientRect();
-            const cards = [...list.querySelectorAll('.comp-card')];
-            const anchor = cards.find(card => card.getBoundingClientRect().bottom > containerRect.top + 1);
-            return {
-                scrollTop: listContainer.scrollTop,
-                anchorKey: anchor ? anchor.dataset.key : null,
-                anchorOffset: anchor ? anchor.getBoundingClientRect().top - containerRect.top : 0
-            };
-        }
-        function restoreListPosition(position) {
-            if (!position) return;
-
-            // 虚拟列表可能尚未渲染到原锚点，按批次补齐后再恢复视口。
-            let anchor = position.anchorKey
-                ? list.querySelector(`.comp-card[data-key="${CSS.escape(position.anchorKey)}"]`) : null;
-            while (!anchor && renderedComponentCount < filteredComponents.length) {
-                renderNextComponentBatch();
-                anchor = position.anchorKey
-                    ? list.querySelector(`.comp-card[data-key="${CSS.escape(position.anchorKey)}"]`) : null;
-            }
-            if (anchor) {
-                const currentOffset = anchor.getBoundingClientRect().top - listContainer.getBoundingClientRect().top;
-                listContainer.scrollTop += currentOffset - position.anchorOffset;
-                return;
-            }
-
-            // 原锚点若刚好被删除，则退回原滚动像素位置。
-            while (listContainer.scrollHeight < position.scrollTop + listContainer.clientHeight
-                    && renderedComponentCount < filteredComponents.length) {
-                renderNextComponentBatch();
-            }
-            listContainer.scrollTop = position.scrollTop;
-        }
-        async function loadComponents({ preserveScroll = false } = {}) {
-            const listPosition = preserveScroll ? captureListPosition() : null;
-            const requestSeq = ++componentsRequestSeq;
-            try {
-                const res = await fetch(api('/api/components'));
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                if (requestSeq !== componentsRequestSeq) return;
-                allComponents = data;
-                syncBatchSelectionUi();
-                // 数据刷新后同步剔除已删除的候选项，并重绘选择器。
-                renderSubstitutePicker();
-                document.getElementById('stat-count').textContent = Object.keys(allComponents).length;
-                applyFilters();
-                restoreListPosition(listPosition);
-            } catch (error) {
-                if (requestSeq !== componentsRequestSeq) return;
-                list.innerHTML = '<div class="empty">元件数据加载失败，请刷新页面重试</div>';
-                document.getElementById('result-summary').textContent = '加载失败';
-                console.error('加载元件失败:', error);
-            }
-        }
-        function applyFilters() {
-            let arr = Object.keys(allComponents).map(k => ({ key: k, d: allComponents[k] }));
-            const f = searchFilters;
-            const has = Object.values(f).some(v => v.trim() !== '');
-            const minVal = parseElectronicValue(f.min), maxVal = parseElectronicValue(f.max);
-            const minInvalid = f.min.trim() !== '' && minVal === null;
-            const maxInvalid = f.max.trim() !== '' && maxVal === null;
-            const reversedRange = minVal !== null && maxVal !== null && minVal > maxVal;
-            const invalidRange = minInvalid || maxInvalid || reversedRange;
-            const rangeHint = document.getElementById('range-hint');
-            rangeHint.classList.toggle('error', invalidRange);
-            rangeHint.textContent = minInvalid || maxInvalid
-                ? '请输入有效数值与单位'
-                : reversedRange ? '最小值不能大于最大值' : '支持 R/K/M、p/n/u 等单位';
-
-            if (has && !invalidRange) {
-                arr = arr.filter(({ key, d }) => {
-                    if (!matchesGlobalQuery(key, d, f.query)) return false;
-                    if (!isElectronicMatch(d.parameter, f.parameter)) return false;
-                    if (!isElectronicMatch(d.voltage, f.voltage)) return false;
-                    if (f.footprint.trim() && !normalizeSearchText(d.footprint).includes(normalizeSearchText(f.footprint))) return false;
-                    if (!matchesLocationId(d.box_id, f.box)) return false;
-                    if (!matchesLocationId(d.led_id, f.pos)) return false;
-                    if (f.note.trim() && !normalizeSearchText(d.note).includes(normalizeSearchText(f.note))) return false;
-                    if (minVal !== null || maxVal !== null) {
-                        const v = parseElectronicValue(d.parameter);
-                        if (v === null) return false;
-                        if (minVal !== null && v < minVal) return false;
-                        if (maxVal !== null && v > maxVal) return false;
-                    }
-                    return true;
-                });
-            } else if (invalidRange) {
-                arr = [];
-            }
-
-            arr.sort((a, b) => {
-                let r = 0;
-                switch (currentSortCriteria) {
-                    case 'parameter':
-                        const av = parseElectronicValue(a.d.parameter), bv = parseElectronicValue(b.d.parameter);
-                        if (av === null && bv === null) r = normalizeSearchText(a.d.parameter).localeCompare(normalizeSearchText(b.d.parameter), undefined, { numeric: true });
-                        else if (av === null) r = 1;
-                        else if (bv === null) r = -1;
-                        else r = av - bv;
-                        if (r === 0) r = normalizeSearchText(a.d.footprint).localeCompare(normalizeSearchText(b.d.footprint), undefined, { numeric: true });
-                        break;
-                    case 'box': r = (Number(a.d.box_id) - Number(b.d.box_id)) || (Number(a.d.led_id) - Number(b.d.led_id)); break;
-                    case 'led': r = (Number(a.d.led_id) - Number(b.d.led_id)) || (Number(a.d.box_id) - Number(b.d.box_id)); break;
-                    case 'key': r = a.key.localeCompare(b.key, undefined, { numeric: true }); break;
-                }
-                return currentSortDirection === 'asc' ? r : -r;
-            });
-
-            syncSearchUi(arr.length);
-            filteredComponents = arr;
-            renderedComponentCount = 0;
-            listContainer.scrollTop = 0;
-            list.innerHTML = '';
-            if (!arr.length) {
-                list.innerHTML = `<div class="empty">${invalidRange ? '请修正参数范围' : '没有匹配的元件，请尝试减少筛选条件'}</div>`;
-                return;
-            }
-            renderNextComponentBatch();
-        }
-        function renderNextComponentBatch() {
-            if (renderedComponentCount >= filteredComponents.length) return;
-            const end = Math.min(renderedComponentCount + COMPONENT_BATCH_SIZE, filteredComponents.length);
-            const fragment = document.createDocumentFragment();
-            for (let i = renderedComponentCount; i < end; i++) {
-                const { key, d } = filteredComponents[i];
-                fragment.appendChild(renderCard(key, d));
-            }
-            list.appendChild(fragment);
-            renderedComponentCount = end;
-        }
-        function syncSearchUi(resultCount = null) {
-            const total = Object.keys(allComponents).length;
-            const activeEntries = Object.entries(searchFilters).filter(([, value]) => value.trim() !== '');
-            const advancedCount = activeEntries.filter(([field]) => field !== 'query').length;
-            const queryWrap = document.getElementById('global-search-wrap');
-            queryWrap.classList.toggle('has-value', searchFilters.query.trim() !== '');
-            const countBadge = document.getElementById('filter-count');
-            countBadge.textContent = advancedCount ? advancedCount.toString() : '';
-            countBadge.dataset.count = advancedCount.toString();
-            document.getElementById('filter-toggle').classList.toggle('active', advancedCount > 0);
-            document.getElementById('clear-search-btn').disabled = activeEntries.length === 0;
-            document.getElementById('result-summary').innerHTML = resultCount == null
-                ? '正在筛选…'
-                : `显示 <b>${resultCount}</b> / ${total} 个元件`;
-
-            const chipWrap = document.getElementById('active-filters');
-            chipWrap.innerHTML = '';
-            for (const [field, value] of activeEntries) {
-                const chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = 'active-filter';
-                chip.dataset.filter = field;
-                chip.title = `清除${searchFilterLabels[field]}`;
-                chip.textContent = `${searchFilterLabels[field]}：${value} ×`;
-                chipWrap.appendChild(chip);
-            }
-        }
-        listContainer.addEventListener('scroll', () => {
-            const remaining = listContainer.scrollHeight - listContainer.scrollTop - listContainer.clientHeight;
-            if (remaining < 700) renderNextComponentBatch();
-        }, { passive: true });
-
-        function renderCard(key, d) {
-            const li = document.createElement('li');
-            li.className = `comp-card${batchSelectedComponents.has(key) ? ' batch-selected' : ''}`;
-            li.dataset.key = key;
-
-            let badges = '';
-            if (d.type && d.type !== 'N/A') badges += `<span class="badge type">🏷️ ${d.type}</span>`;
-            if (d.voltage && d.voltage.trim()) badges += `<span class="badge volt">⚡ ${d.voltage}</span>`;
-            if (d.out_voltage && d.out_voltage !== 'N/A') badges += `<span class="badge volt">🔌 ${d.out_voltage}</span>`;
-            if (d.out_current && d.out_current !== 'N/A') badges += `<span class="badge cur">🔋 ${d.out_current}</span>`;
-            if (d.category && d.category !== 'N/A') badges += `<span class="badge cat">📂 ${d.category}</span>`;
-
-            const note = (d.note && d.note.trim())
-                ? `<div class="comp-note collapsed" data-note>${escapeHtml(d.note)}</div>` : '';
-            const image = safeImageUrl(d.image);
-            const substitutes = Array.isArray(d.substitutes)
-                ? d.substitutes.filter(name => name in allComponents) : [];
-            const substituteHtml = substitutes.length
-                ? `<div class="comp-substitutes"><span>替换料</span>${substitutes.map(name =>
-                    `<span class="comp-substitute">${escapeHtml(allComponents[name]?.parameter || name)} · ${escapeHtml(name)}</span>`
-                ).join('')}</div>` : '';
-
-            li.innerHTML = `
-                <div class="comp-top">
-                    <div class="comp-main">
-                        ${image ? `<img class="comp-image" src="${escapeHtml(image)}" alt="${escapeHtml(d.parameter || key)}" loading="lazy" onerror="this.style.display='none'">` : ''}
-                        <div>
-                            <div class="comp-title">${escapeHtml(d.parameter || '—')} <span class="fp">· ${escapeHtml(d.footprint || '')}</span></div>
-                            <div class="comp-id">${escapeHtml(key)}</div>
-                        </div>
-                    </div>
-                    <div class="comp-actions">
-                        <input type="checkbox" class="batch-checkbox" data-batch-select
-                            aria-label="选择 ${escapeHtml(d.parameter || key)}" ${batchSelectedComponents.has(key) ? 'checked' : ''}>
-                        <button class="icon-btn swap" data-swap title="与其他元件交换位置">⇄</button>
-                        <button class="icon-btn del" data-del title="删除">✕</button>
-                    </div>
-                </div>
-                <div class="comp-loc">
-                    <div class="loc-box"><span class="lbl">BOX</span><input type="number" data-edit="box" value="${d.box_id}"></div>
-                    <div class="loc-box"><span class="lbl">POS</span><input type="number" data-edit="led" value="${d.led_id}"></div>
-                </div>
-                ${badges ? `<div class="badges">${badges}</div>` : ''}
-                ${substituteHtml}
-                ${note}
-            `;
-            return li;
-        }
-        function escapeHtml(s) {
-            return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        }
-
-        /* ==================== 快速编辑 Box/Pos ==================== */
-        list.addEventListener('change', async e => {
-            const batchCheckbox = e.target.closest('[data-batch-select]');
-            if (batchCheckbox) {
-                const card = batchCheckbox.closest('.comp-card');
-                if (batchCheckbox.checked) batchSelectedComponents.add(card.dataset.key);
-                else batchSelectedComponents.delete(card.dataset.key);
-                card.classList.toggle('batch-selected', batchCheckbox.checked);
-                invalidateBatchLcscResults();
-                return;
-            }
-            const inp = e.target.closest('[data-edit]');
-            if (!inp) return;
-            const key = inp.closest('.comp-card').dataset.key;
-            const val = parseInt(inp.value);
-            if (isNaN(val)) return;
-            const details = inp.dataset.edit === 'box' ? { box_id: val } : { led_id: val };
-            const r = await fetch(api('/api/update'), {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ component_name: key, details })
-            }).then(r => r.json());
-            if (r.success) { allComponents[key] = { ...allComponents[key], ...details }; loadComponents({ preserveScroll: true }); }
-            else { alert('更新失败: ' + r.error); loadComponents({ preserveScroll: true }); }
-        });
-
-        /* ==================== 卡片点击（填表 / 删除 / 交换 / 备注） ==================== */
-        list.addEventListener('click', async e => {
-            const card = e.target.closest('.comp-card');
-            if (!card) return;
-            const key = card.dataset.key;
-
-            if (e.target.closest('[data-del]')) {
-                if (!confirm(`确定删除元件 "${key}" 吗？`)) return;
-                const r = await fetch(api('/api/delete'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ component_name: key }) }).then(r => r.json());
-                if (r.success) { await loadComponents({ preserveScroll: true }); findNextLedId(false); } else alert('删除失败: ' + r.error);
-                return;
-            }
-            if (e.target.closest('[data-swap]')) {
-                const btn = e.target.closest('[data-swap]');
-                if (!swapPendingKey) { swapPendingKey = key; btn.classList.add('pending'); btn.textContent = '…'; }
-                else if (swapPendingKey === key) { swapPendingKey = null; btn.classList.remove('pending'); btn.textContent = '⇄'; }
-                else {
-                    const n1 = swapPendingKey, n2 = key;
-                    if (confirm(`交换 "${n1}" 与 "${n2}" 的位置？`)) {
-                        const r = await fetch(api('/api/swap_components'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name1: n1, name2: n2 }) }).then(r => r.json());
-                        if (!r.success) alert('交换失败: ' + r.error);
-                    }
-                    swapPendingKey = null; await loadComponents({ preserveScroll: true });
-                }
-                return;
-            }
-            if (e.target.closest('[data-edit]')) return;
-            if (e.target.closest('[data-batch-select]')) return;
-            if (e.target.closest('[data-note]')) { e.target.closest('[data-note]').classList.toggle('collapsed'); e.target.closest('[data-note]').classList.toggle('expanded'); return; }
-
-            // 填表
-            const d = allComponents[key];
-            if (!d) return;
-            compNameInput.value = key;
-            boxIdInput.value = d.box_id; ledIdInput.value = d.led_id;
-            document.querySelectorAll('.chip-btn[data-unit]').forEach(b => b.classList.remove('selected'));
-            selectedParamUnit = '';
-            paramInput.value = d.parameter || '';
-            voltageInput.value = d.voltage || '';
-            footprintInput.value = d.footprint || '';
-            noteInput.value = d.note || '';
-            updateComponentImage(d.image || '');
-            selectedSubstitutes = new Set(Array.isArray(d.substitutes) ? d.substitutes : []);
-            substituteSearchInput.value = '';
-            renderSubstitutePicker();
-            window._lastFetchedData = null;
-            document.getElementById('lcsc-result').style.display = 'none';
-            card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1200);
-        });
-
-        /* ==================== 自动下一个 pos ==================== */
-        let lastAutoBoxId = null;
-        function findNextLedId(force) {
-            const box = parseInt(boxIdInput.value);
-            if (isNaN(box)) return;
-            if (!force && box === lastAutoBoxId && ledIdInput.value !== '') return;
-            let max = 0;
-            for (const d of Object.values(allComponents)) if (d.box_id === box && d.led_id > max) max = d.led_id;
-            ledIdInput.value = max + 1; lastAutoBoxId = box;
-        }
-        boxIdInput.addEventListener('input', () => findNextLedId(false));
-
-        /* ==================== 添加 ==================== */
-        function collectDetails(existing) {
-            const fetched = window._lastFetchedData || {};
-            // 只要本次立创搜索成功，添加和更新都以原厂型号作为参数名。
-            // 这里在提交前再次取 product_name，避免用户误改输入框或界面未及时刷新。
-            const searchedProductName = String(fetched.product_name || '').trim();
-            return {
-                box_id: parseInt(boxIdInput.value),
-                led_id: parseInt(ledIdInput.value),
-                parameter: searchedProductName || (paramInput.value + selectedParamUnit).trim(),
-                voltage: voltageInput.value,
-                footprint: footprintInput.value,
-                note: noteInput.value.trim(),
-                type: fetched.功能类型 || (existing && existing.type) || 'N/A',
-                work_voltage: fetched.工作电压 || (existing && existing.work_voltage) || 'N/A',
-                out_voltage: fetched.输出电压 || (existing && existing.out_voltage) || 'N/A',
-                out_current: fetched.输出电流 || (existing && existing.out_current) || 'N/A',
-                category: fetched.类目 || (existing && existing.category) || 'N/A',
-                image: imageUrlInput.value.trim(),
-                lcsc_code: fetched.lcsc_code || (existing && existing.lcsc_code) || '',
-                product_url: fetched.product_url || (existing && existing.product_url) || '',
-                datasheet: fetched.datasheet || (existing && existing.datasheet) || '',
-                brand: fetched.brand || (existing && existing.brand) || '',
-                product_name: searchedProductName || (existing && existing.product_name) || '',
-                substitutes: [...selectedSubstitutes]
-            };
-        }
-        form.addEventListener('submit', async e => {
-            e.preventDefault();
-            // 原厂型号属于 parameter；元件唯一 ID 仍沿用表单值或随机生成。
-            const name = compNameInput.value.trim() || generateRandomID();
-            const details = collectDetails();
-            const dup = Object.entries(allComponents).filter(([, c]) =>
-                (c.parameter || '').toLowerCase() === details.parameter.toLowerCase() &&
-                (c.voltage || '').toLowerCase() === (details.voltage || '').toLowerCase() &&
-                (c.footprint || '').toLowerCase() === details.footprint.toLowerCase());
-            if (dup.length) {
-                let msg = '⚠️ 已存在相同元件:\n\n';
-                dup.forEach(([k, c]) => { msg += `📦 ${c.parameter} | ${c.footprint}${c.voltage ? ' | ' + c.voltage : ''}\n   Box ${c.box_id}, Pos ${c.led_id} · ${k}\n\n`; });
-                if (!confirm(msg + '仍要继续添加？')) return;
-            }
-            const r = await fetch(api('/api/add'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ component_name: name, details }) }).then(r => r.json());
-            if (r.success) {
-                const box = details.box_id, fp = details.footprint;
-                form.reset();
-                boxIdInput.value = box; footprintInput.value = fp;
-                compNameInput.value = generateRandomID();
-                document.querySelectorAll('.chip-btn.selected').forEach(b => b.classList.remove('selected'));
-                selectedParamUnit = ''; window._lastFetchedData = null; lastAutoBoxId = box;
-                selectedSubstitutes.clear(); substituteSearchInput.value = ''; updateComponentImage(''); renderSubstitutePicker();
-                document.getElementById('lcsc-result').style.display = 'none';
-                await loadComponents({ preserveScroll: true }); findNextLedId(true);
-            } else {
-                alert('添加失败: ' + r.error);
-                if (r.error.includes('已存在')) compNameInput.value = generateRandomID();
-            }
-        });
-
-        /* ==================== 更新 ==================== */
-        document.getElementById('update-btn').addEventListener('click', async () => {
-            const name = compNameInput.value.trim();
-            if (!name) return alert('请先选择或输入要更新的元件名称');
-            if (!allComponents[name]) return alert(`元件库中不存在 "${name}"，请先添加或从右侧选择。`);
-            if (!confirm(`用当前表单内容更新 "${name}" 吗？`)) return;
-            const details = collectDetails(allComponents[name]);
-            const r = await fetch(api('/api/update'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ component_name: name, details }) }).then(r => r.json());
-            if (r.success) await loadComponents({ preserveScroll: true }); else alert('更新失败: ' + r.error);
-        });
-
-        /* ==================== 快捷按钮 ==================== */
-        document.querySelectorAll('.chip-btn[data-unit]').forEach(btn => btn.addEventListener('click', () => {
-            const on = btn.classList.contains('selected');
-            document.querySelectorAll('.chip-btn[data-unit]').forEach(b => b.classList.remove('selected'));
-            if (!on) { btn.classList.add('selected'); selectedParamUnit = btn.dataset.unit; } else selectedParamUnit = '';
-            paramInput.focus();
-        }));
-        document.querySelectorAll('.chip-btn[data-fp]').forEach(btn => btn.addEventListener('click', () => footprintInput.value = btn.dataset.fp));
-        document.querySelectorAll('.chip-btn[data-volt]').forEach(btn => btn.addEventListener('click', () => voltageInput.value = btn.dataset.volt));
-        voltageInput.addEventListener('blur', () => {
-            let v = voltageInput.value.trim().replace(/V/gi, '').trim();
-            voltageInput.value = (!isNaN(v) && v !== '') ? v + 'V' : '';
-        });
-
-        /* ==================== 排序 & 搜索 ==================== */
-        document.getElementById('sort-selector').addEventListener('click', e => {
-            const b = e.target.closest('.sort-badge');
-            if (!b) return;
-            document.querySelectorAll('.sort-badge').forEach(x => x.classList.remove('active'));
-            b.classList.add('active'); currentSortCriteria = b.dataset.criteria; applyFilters();
-        });
-        document.getElementById('dir-toggle-btn').addEventListener('click', () => {
-            currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
-            document.getElementById('dir-icon').textContent = currentSortDirection === 'asc' ? '↑' : '↓';
-            document.getElementById('dir-text').textContent = currentSortDirection === 'asc' ? '正序' : '倒序';
-            applyFilters();
-        });
-        function scheduleFilter() {
-            clearTimeout(filterTimer);
-            syncSearchUi();
-            filterTimer = setTimeout(applyFilters, 160);
-        }
-        function setFilterValue(field, value, shouldApply = true) {
-            searchFilters[field] = value;
-            const input = document.getElementById(field === 'query' ? 'search-query' : `search-${field}`);
-            if (input && input.value !== value) input.value = value;
-            if (shouldApply) {
-                clearTimeout(filterTimer);
-                applyFilters();
-            }
-        }
-        const bind = (id, field) => document.getElementById(id).addEventListener('input', e => {
-            searchFilters[field] = e.target.value;
-            scheduleFilter();
-        });
-        bind('search-query', 'query');
-        bind('search-parameter', 'parameter'); bind('search-voltage', 'voltage'); bind('search-footprint', 'footprint');
-        bind('search-box', 'box'); bind('search-pos', 'pos'); bind('search-note', 'note'); bind('search-min', 'min'); bind('search-max', 'max');
-        document.getElementById('filter-toggle').addEventListener('click', () => {
-            const panel = document.getElementById('advanced-search');
-            const willOpen = panel.hidden;
-            panel.hidden = !willOpen;
-            document.getElementById('filter-toggle').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            document.getElementById('filter-chevron').textContent = willOpen ? '⌃' : '⌄';
-            localStorage.setItem('ui-advanced-search-open', willOpen ? '1' : '0');
-        });
-        document.getElementById('clear-query-btn').addEventListener('click', () => {
-            setFilterValue('query', '');
-            document.getElementById('search-query').focus();
-        });
-        document.getElementById('clear-search-btn').addEventListener('click', () => {
-            clearTimeout(filterTimer);
-            for (const field of Object.keys(searchFilters)) setFilterValue(field, '', false);
-            applyFilters();
-            document.getElementById('search-query').focus();
-        });
-        document.getElementById('active-filters').addEventListener('click', e => {
-            const chip = e.target.closest('[data-filter]');
-            if (!chip) return;
-            setFilterValue(chip.dataset.filter, '');
-        });
-        document.getElementById('search-query').addEventListener('keydown', e => {
-            if (e.key === 'Escape' && searchFilters.query) {
-                e.preventDefault();
-                setFilterValue('query', '');
-            }
-        });
-        document.addEventListener('keydown', e => {
-            const target = e.target;
-            const isTyping = /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable;
-            if (e.key === '/' && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                e.preventDefault();
-                document.getElementById('search-query').focus();
-            }
-        });
-        const advancedOpen = localStorage.getItem('ui-advanced-search-open') === '1';
-        if (advancedOpen) document.getElementById('filter-toggle').click();
-
-        async function readApiJson(response, apiName) {
-            // 旧版 Flask 进程没有新接口时会返回 HTML 404，不能直接按 JSON 解析。
-            const text = await response.text();
-            let payload;
-            try {
-                payload = JSON.parse(text);
-            } catch (_) {
-                const looksLikeHtml = /^\s*<!doctype|^\s*<html/i.test(text);
-                if (looksLikeHtml && response.status === 404) {
-                    throw new Error(`当前后端尚未加载${apiName}，请关闭正在运行的 app.py 后重新启动`);
-                }
-                throw new Error(`${apiName}返回了无法解析的内容（HTTP ${response.status}）`);
-            }
-            if (!response.ok && !payload.error) {
-                throw new Error(`${apiName}请求失败（HTTP ${response.status}）`);
-            }
-            return payload;
-        }
-
-        /* ==================== 多选元件批量更新立创内容 ==================== */
-        const batchSearchButton = document.getElementById('batch-search-lcsc');
-        const batchApplyButton = document.getElementById('batch-apply-lcsc');
-        const batchPreview = document.getElementById('batch-lcsc-preview');
-
-        document.getElementById('batch-select-visible').addEventListener('click', () => {
-            // “全选”针对当前筛选结果，包括尚未滚动渲染出的卡片。
-            for (const { key } of filteredComponents) batchSelectedComponents.add(key);
-            list.querySelectorAll('.comp-card').forEach(card => {
-                card.classList.add('batch-selected');
-                const checkbox = card.querySelector('[data-batch-select]');
-                if (checkbox) checkbox.checked = true;
-            });
-            invalidateBatchLcscResults();
-        });
-        document.getElementById('batch-clear-selection').addEventListener('click', () => {
-            batchSelectedComponents.clear();
-            list.querySelectorAll('.comp-card').forEach(card => {
-                card.classList.remove('batch-selected');
-                const checkbox = card.querySelector('[data-batch-select]');
-                if (checkbox) checkbox.checked = false;
-            });
-            invalidateBatchLcscResults();
-        });
-        batchSearchButton.addEventListener('click', async () => {
-            const names = [...batchSelectedComponents];
-            if (!names.length) return alert('请先勾选要搜索的元件');
-            batchSearchRunning = true;
-            batchSearchButton.textContent = `正在搜索 0/${names.length}…`;
-            batchLcscResults = []; batchPreview.innerHTML = ''; batchPreview.classList.add('show'); syncBatchSelectionUi();
-            try {
-                // 逐项复用录入区相同的单项接口和 parameter 查询，避免并发反爬状态互相干扰。
-                const productCache = new Map();
-                for (let index = 0; index < names.length; index++) {
-                    const name = names[index];
-                    const component = allComponents[name] || {};
-                    const query = String(component.parameter || component.lcsc_code || '').trim();
-                    let product;
-                    if (!query) {
-                        product = { success: false, error: '元件没有可搜索的参数' };
-                    } else if (productCache.has(query)) {
-                        // 多个实体货位使用相同参数时复用首次结果，不重复访问立创。
-                        product = productCache.get(query);
-                    } else {
-                        try {
-                            product = await fetch(api('/api/crawl_lcsc') + '&keyword=' + encodeURIComponent(query))
-                                .then(response => readApiJson(response, '立创搜索接口'));
-                        } catch (error) {
-                            product = { success: false, error: error.message };
-                        }
-                        productCache.set(query, product);
-                    }
-                    const item = { component_name: name, query, product };
-                    batchLcscResults.push(item);
-                    const productResult = item.product || {};
-                    const image = safeImageUrl(productResult.image);
-                    let resultHtml;
-                    if (productResult.success) {
-                        resultHtml = `<div class="batch-result ok">
-                            ${image ? `<img src="${escapeHtml(image)}" alt="商品图片">` : ''}
-                            <span title="${escapeHtml(productResult.product_name || '')}">${escapeHtml(item.component_name)} · ${escapeHtml(item.query)} → ${escapeHtml(productResult.lcsc_code || '')} ${escapeHtml(productResult.product_name || '')}</span>
-                        </div>`;
-                    } else {
-                        resultHtml = `<div class="batch-result fail"><span>${escapeHtml(item.component_name)} · ${escapeHtml(item.query || '无参数')} → ${escapeHtml(productResult.error || '未找到')}</span></div>`;
-                    }
-                    batchPreview.insertAdjacentHTML('beforeend', resultHtml);
-                    batchSearchButton.textContent = `正在搜索 ${index + 1}/${names.length}…`;
-                }
-            } finally {
-                batchSearchRunning = false;
-                batchSearchButton.textContent = '搜索所选元件'; syncBatchSelectionUi();
-            }
-        });
-        batchApplyButton.addEventListener('click', async () => {
-            const updates = batchLcscResults.filter(item => item.product && item.product.success);
-            const failedCount = batchLcscResults.length - updates.length;
-            if (!updates.length) return;
-            if (!confirm(`更新 ${updates.length} 个搜索成功元件的立创内容？${failedCount ? `\n另有 ${failedCount} 个搜索失败项不会更新。` : ''}\n\n元件参数、货位和替换料不会改变。`)) return;
-            batchApplyButton.disabled = true; batchApplyButton.textContent = '更新中…';
-            try {
-                const result = await fetch(api('/api/batch_update_lcsc'), {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ updates })
-                }).then(response => readApiJson(response, '批量更新接口'));
-                if (!result.success) throw new Error(result.error || '批量更新失败');
-                batchSelectedComponents.clear();
-                batchLcscResults = [];
-                await loadComponents({ preserveScroll: true });
-                alert(`已更新 ${result.updated_count} 个元件的立创内容`);
-            } catch (error) {
-                alert('批量更新失败: ' + error.message);
-            } finally {
-                batchApplyButton.textContent = '更新搜索成功项'; syncBatchSelectionUi();
-            }
-        });
-
-        /* ==================== 立创搜索 ==================== */
-        const lcscBtn = document.getElementById('search-lcsc-btn');
-        lcscBtn.addEventListener('click', async () => {
-            const kw = (paramInput.value.trim() + selectedParamUnit).trim();
-            if (!kw) return alert('请先在参数框输入 立创编号(Cxxxx) / 型号 / 商品链接');
-            // 新搜索开始即清除旧结果，防止失败后保存到上一次搜索得到的型号。
-            window._lastFetchedData = null;
-            lcscBtn.disabled = true; lcscBtn.textContent = '搜索中…';
-            try {
-                const r = await fetch(api('/api/crawl_lcsc') + '&keyword=' + encodeURIComponent(kw)).then(r => r.json());
-                if (r.success) {
-                    window._lastFetchedData = r;
-                    // 立创返回的商品图随当前元件一起入库，用户也可以手动移除。
-                    updateComponentImage(r.image || '');
-                    if (r.footprint && !footprintInput.value.trim()) footprintInput.value = r.footprint;
-                    if (r.工作电压 && r.工作电压 !== 'N/A') voltageInput.value = r.工作电压;
-                    // 把参数名替换为立创返回的型号 (e.g. 搜索 C357836 后填入 AON6382)
-                    if (r.product_name) {
-                        paramInput.value = r.product_name;
-                        // 取消可能残留的单位按钮选中,避免拼出 AON6382 + 单位
-                        document.querySelectorAll('.chip-btn[data-unit].selected').forEach(b => b.classList.remove('selected'));
-                        selectedParamUnit = '';
-                    }
-                    renderLcsc(r);
-                    noteInput.value = buildNote(r);
-                } else {
-                    renderLcscError(r.error || '未找到');
-                }
-            } catch (err) { renderLcscError('网络错误: ' + err.message); }
-            finally { lcscBtn.disabled = false; lcscBtn.textContent = '搜索立创'; }
-        });
-        function buildNote(r) {
-            let n = `【${r.lcsc_code || ''} ${r.product_name || ''}】${r.brand ? ' · ' + r.brand : ''}\n`;
-            n += `【类目】${r.类目 || r.catalog}\n`;
-            const ps = Object.entries(r.params || {}).slice(0, 12).map(([k, v]) => `• ${k}: ${v}`);
-            if (ps.length) n += `【参数】\n${ps.join('\n')}\n`;
-            if (r.description && r.description !== 'N/A') n += `【描述】${r.description}`;
-            return n;
-        }
-        function renderLcsc(r) {
-            const box = document.getElementById('lcsc-result');
-            const params = Object.entries(r.params || {}).map(([k, v]) => `<span class="lcsc-param"><b>${escapeHtml(k)}</b>: ${escapeHtml(v)}</span>`).join('');
-            box.innerHTML = `<div class="lcsc-card">
-                <div class="lcsc-top">
-                    ${r.image ? `<img src="${escapeHtml(r.image)}" onerror="this.style.display='none'">` : ''}
-                    <div>
-                        <div class="lcsc-title">${escapeHtml(r.product_name || '')}</div>
-                        <div class="lcsc-meta">${escapeHtml(r.lcsc_code || '')} · ${escapeHtml(r.brand || '')} · ${escapeHtml(r.catalog || '')}</div>
-                    </div>
-                </div>
-                ${params ? `<div class="lcsc-params">${params}</div>` : ''}
-                <div class="lcsc-links">
-                    ${r.product_url ? `<a href="${escapeHtml(r.product_url)}" target="_blank">商品页 ↗</a>` : ''}
-                    ${r.datasheet ? ` &nbsp; <a href="${escapeHtml(r.datasheet)}" target="_blank">数据手册 ↗</a>` : ''}
-                    ${r.stock != null ? ` &nbsp; <span style="color:var(--text-muted)">库存 ${r.stock}</span>` : ''}
-                </div>
-            </div>`;
-            box.style.display = 'block';
-        }
-        function renderLcscError(msg) {
-            const box = document.getElementById('lcsc-result');
-            box.innerHTML = `<div class="lcsc-card" style="background:#fff7f7;border-color:#f6d5d5;">
-                <div style="font-weight:700;color:var(--red);font-size:12.5px;">立创抓取未成功</div>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;white-space:pre-wrap;">${escapeHtml(msg)}</div></div>`;
-            box.style.display = 'block';
-        }
-
-        /* ==================== BOM 上传 ==================== */
-        async function handleBomUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const st = document.getElementById('bom-status-text');
-            st.textContent = '正在上传…';
-            const fd = new FormData(); fd.append('file', file);
-            try {
-                const r = await fetch('/api/upload_bom', { method: 'POST', body: fd }).then(r => r.json());
-                if (r.success) {
-                    st.textContent = '✅ 已更新，刷新预览';
-                    bomFrame.src = '/bom_view?' + Date.now();
-                    setTimeout(() => st.textContent = 'BOM 已就绪', 2500);
-                } else st.textContent = '❌ ' + r.error;
-            } catch (err) { st.textContent = '❌ 网络错误'; }
-        }
-
-        /* ==================== 接收 BOM 选中 → 全局提示框 ==================== */
-        const gToast = document.getElementById('g-toast');
-        let gTimer;
-        gToast.addEventListener('click', () => gToast.classList.remove('show'));
-        function showGlobalToast(found, name, sub, box, pos) {
-            gToast.className = found ? 'ok' : 'warn';
-            gToast.innerHTML = `<div class="gt-ic">${found ? '📍' : '❓'}</div>
-                <div class="gt-main"><div class="gt-title">${escapeHtml(name)}</div>${sub ? `<div class="gt-sub">${escapeHtml(sub)}</div>` : ''}</div>
-                ${found ? `<div class="gt-loc"><div class="gt-chip"><b>${box}</b><span>料盒 BOX</span></div><div class="gt-chip"><b>${pos}</b><span>位置 POS</span></div></div>` : ''}`;
-            void gToast.offsetWidth; gToast.classList.add('show');
-            clearTimeout(gTimer); gTimer = setTimeout(() => gToast.classList.remove('show'), found ? 5000 : 3200);
-        }
-        let itemlibSerialPort = null;
-        let itemlibSerialWriter = null;
-        let itemlibSerialConnected = false;
-        let itemlibSerialConnecting = false;
-
-        function updateItemlibSerialButton(state) {
-            const button = document.getElementById('itemlib-serial-button');
-            if (!button) return;
-
-            button.disabled = state === 'connecting';
-            button.textContent = state === 'connected'
-                ? '断开点灯主控'
-                : (state === 'connecting' ? '正在连接…' : '连接点灯主控');
-            button.style.background = state === 'connected' ? '#16a34a' : '#2563eb';
-        }
-
-        function clearItemlibSerialState() {
-            if (itemlibSerialWriter) {
-                try { itemlibSerialWriter.releaseLock(); } catch (_) { /* 已断开时忽略 */ }
-            }
-            itemlibSerialWriter = null;
-            itemlibSerialPort = null;
-            itemlibSerialConnected = false;
-            itemlibSerialConnecting = false;
-            updateItemlibSerialButton('disconnected');
-        }
-
-        async function disconnectItemlibMaster() {
-            const port = itemlibSerialPort;
-            clearItemlibSerialState();
-            if (!port) return;
-
-            try {
-                await port.close();
-            } catch (error) {
-                console.warn('关闭点灯主控串口失败:', error);
-            }
-        }
-
-        async function connectItemlibMaster() {
-            if (itemlibSerialConnected) {
-                await disconnectItemlibMaster();
-                return;
-            }
-            if (itemlibSerialConnecting) return;
-            if (!('serial' in navigator)) {
-                alert('当前浏览器不支持 Web Serial，请使用最新版 Chrome 或 Edge。');
-                return;
-            }
-
-            itemlibSerialConnecting = true;
-            updateItemlibSerialButton('connecting');
-            let port = null;
-            try {
-                /* 不设置筛选条件，每次由用户在浏览器窗口中手动选择串口。 */
-                port = await navigator.serial.requestPort();
-                await port.open({
-                    baudRate: 115200,
-                    dataBits: 8,
-                    stopBits: 1,
-                    parity: 'none',
-                    flowControl: 'none'
-                });
-                itemlibSerialPort = port;
-                itemlibSerialWriter = port.writable.getWriter();
-                itemlibSerialConnected = true;
-                itemlibSerialConnecting = false;
-                updateItemlibSerialButton('connected');
-            } catch (error) {
-                console.error('连接主控串口失败:', error);
-                if (port?.readable || port?.writable) {
-                    try { await port.close(); } catch (_) { /* 忽略清理错误 */ }
-                }
-                clearItemlibSerialState();
-                if (error.name !== 'NotFoundError') {
-                    alert(`连接点灯主控失败：${error.message}`);
-                }
-            }
-        }
-
-        async function sendItemlibLightCommand(boxId, ledId) {
-            if (!itemlibSerialWriter) return;
-            const box = Number(boxId);
-            const led = Number(ledId);
-            if (!Number.isInteger(box) || !Number.isInteger(led)) return;
-
-            const command = `box_id:${box},led_id:${led}\n`;
-            try {
-                await itemlibSerialWriter.write(new TextEncoder().encode(command));
-            } catch (error) {
-                await disconnectItemlibMaster();
-                throw error;
-            }
-        }
-
-        function installItemlibSerialButton() {
-            const button = document.createElement('button');
-            button.id = 'itemlib-serial-button';
-            button.type = 'button';
-            button.textContent = '连接点灯主控';
-            button.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:10000;padding:10px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer';
-            button.addEventListener('click', connectItemlibMaster);
-            document.body.appendChild(button);
-        }
-
-        if ('serial' in navigator) {
-            navigator.serial.addEventListener('disconnect', event => {
-                if (event.target === itemlibSerialPort) {
-                    console.warn('点灯主控串口已断开');
-                    clearItemlibSerialState();
-                }
-            });
-        }
-
-        window.addEventListener('message', e => {
-            const m = e.data;
-            if (!m || m.source !== 'il-bom-bridge' || m.type !== 'selection') return;
-            const sub = [m.designators, m.param, m.footprint].filter(Boolean).join(' · ');
-            if (m.found) {
-                showGlobalToast(true, m.name, sub, m.box_id, m.pos_id);
-                sendItemlibLightCommand(m.box_id, m.pos_id).catch(error => {
-                    console.error('发送点灯命令失败:', error);
-                });
-            }
-            else showGlobalToast(false, '未找到货位: ' + m.name, sub);
-        });
-
-        /* ==================== 初始化 ==================== */
-        document.addEventListener('DOMContentLoaded', async () => {
-            installItemlibSerialButton();
-            compNameInput.value = generateRandomID();
-            // 先加载仓库列表,再渲染侧栏 tab,最后才拉元件 — 否则 api() 没有正确的 repo id。
-            await loadRepos();
-            renderRepoBar();
-            await loadComponents();
-        });
-    </script>
+        </div>
+    </div>
 </body>
 
 </html>

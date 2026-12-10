@@ -41,19 +41,20 @@
     var css = document.createElement("style");
     css.textContent = [
       "#il-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-140%);",
-      "z-index:2147483647;min-width:300px;max-width:92vw;padding:14px 20px;border-radius:16px;",
-      "background:rgba(20,24,33,.92);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);",
-      "box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:-apple-system,'Segoe UI',Roboto,sans-serif;",
-      "display:flex;align-items:center;gap:16px;opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .32s;cursor:pointer;}",
+      "z-index:2147483647;min-width:310px;max-width:92vw;padding:12px 18px;border-radius:14px;",
+      "background:rgba(15,23,42,.94);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);",
+      "border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(15,23,42,.32);",
+      "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;",
+      "display:flex;align-items:center;gap:14px;opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .32s;cursor:pointer;}",
       "#il-toast.show{transform:translateX(-50%) translateY(0);opacity:1;}",
-      "#il-toast .il-ic{font-size:26px;line-height:1;}",
+      "#il-toast .il-ic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:17px;flex-shrink:0;}",
       "#il-toast .il-main{flex:1;min-width:0;}",
-      "#il-toast .il-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
-      "#il-toast .il-sub{font-size:12px;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
-      "#il-toast .il-loc{display:flex;gap:10px;flex-shrink:0;}",
-      "#il-toast .il-chip{display:flex;flex-direction:column;align-items:center;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.14);}",
-      "#il-toast .il-chip b{font-size:20px;font-weight:700;line-height:1;}",
-      "#il-toast .il-chip span{font-size:10px;opacity:.7;margin-top:3px;letter-spacing:.5px;}",
+      "#il-toast .il-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
+      "#il-toast .il-sub{font-size:12px;opacity:.8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
+      "#il-toast .il-loc{display:flex;gap:8px;flex-shrink:0;}",
+      "#il-toast .il-chip{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.16);}",
+      "#il-toast .il-chip b{font-size:20px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;}",
+      "#il-toast .il-chip span{font-size:10px;opacity:.78;margin-top:3px;letter-spacing:.5px;}",
       "#il-toast.ok{background:linear-gradient(135deg,rgba(37,99,235,.96),rgba(29,78,216,.96));}",
       "#il-toast.warn{background:linear-gradient(135deg,rgba(220,38,38,.96),rgba(190,18,60,.96));}"
     ].join("");
@@ -144,7 +145,8 @@
       designators: desig,
       model: cleanText(cellText(tds, c.model)),
       value: cleanText(cellText(tds, c.value)),
-      footprint: cleanText(cellText(tds, c.footprint))
+      footprint: cleanText(cellText(tds, c.footprint)),
+      lcsc_code: cleanText(cellText(tds, c.code))
     };
     if (!info.model && !info.value && !info.footprint) return null;
     // 过滤掉表头行（读到的是列名本身）
@@ -182,12 +184,14 @@
           var pos = data.location.pos_id != null ? data.location.pos_id : data.location.led_id;
           notify("ok", label, sub, box, pos,
                  { found: true, name: label, param: info.value, footprint: info.footprint,
-                   designators: info.designators, box_id: box, pos_id: pos,
+                   designators: info.designators, lcsc_code: info.lcsc_code || "",
+                   box_id: box, pos_id: pos,
                    matched: data.matched_part_number });
         } else {
           notify("warn", "未找到货位: " + label, sub, null, null,
                  { found: false, name: label, param: info.value,
-                   footprint: info.footprint, designators: info.designators });
+                   footprint: info.footprint, designators: info.designators,
+                   lcsc_code: info.lcsc_code || "" });
         }
       })
       .catch(function (err) { log("查询失败:", err); });

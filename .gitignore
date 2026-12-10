@@ -1,0 +1,22 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# WorkBuddy 工作区数据（本地记忆/配置，非项目源码）
+.workbuddy/
+
+# SolidWorks 临时锁文件与导出缓存
+~$*
+*.SLDASM.bak
+*.SLDPRT.bak
+
+# 前端备份/临时版本（本地安全网，不入库）
+WebUI/_legacy_frontend_static/
+WebUI/_remote_multirepo_index.html
+
+# 系统与编辑器杂项
+.DS_Store
+Thumbs.db
+*.swp

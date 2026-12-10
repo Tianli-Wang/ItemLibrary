@@ -29,7 +29,10 @@ import random
 import threading
 from datetime import datetime, timezone
 
-import serial
+try:
+    import serial
+except ImportError:
+    serial = None
 
 from flask import (Flask, request, jsonify, send_from_directory, Response)
 from flask_cors import CORS
@@ -55,7 +58,12 @@ BOM_FILE = os.path.join(BASE_DIR, "InteractiveBOM_v7.html")   # 当前交互式 
 UI_FILE = "index.html"
 BRIDGE_FILE = "bom_bridge.js"
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    static_folder=os.path.join(BASE_DIR, "static"),
+    static_url_path="/static",
+)
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 CORS(app)
 
 _save_lock = threading.Lock()
@@ -67,11 +75,18 @@ MASTER_SERIAL_PORT = os.environ.get("ITEMLIB_MASTER_PORT", "COM3")
 MASTER_SERIAL_BAUD = 115200
 _master_serial = None
 _master_serial_lock = threading.Lock()
+_SERIAL_ERRORS = (
+    (serial.SerialException, serial.SerialTimeoutException, OSError)
+    if serial is not None else (OSError,)
+)
+_SERIAL_UNAVAILABLE_MSG = "服务端未安装 pyserial（可在浏览器直接使用 Web Serial 连接）"
 
 
 def _open_master_serial_locked():
     """调用方持有串口锁时，打开或复用点灯主控串口。"""
     global _master_serial
+    if serial is None:
+        raise RuntimeError(_SERIAL_UNAVAILABLE_MSG)
     if _master_serial is not None and _master_serial.is_open:
         return _master_serial
 
@@ -500,6 +515,26 @@ def search_component(part_number, parameter=None, footprint=None, repo_id=None):
 
 # ================================================================== BOM 缓存
 _bom_cache = {"mtime": None, "html": None}
+_bom_meta = {"uploaded_name": None}
+
+
+def _get_bom_info_payload():
+    """返回当前交互式 BOM 文件的元信息。"""
+    exists = os.path.exists(BOM_FILE)
+    if not exists:
+        return {
+            "exists": False,
+            "filename": _bom_meta["uploaded_name"] or os.path.basename(BOM_FILE),
+            "size_kb": 0,
+            "updated_at": None,
+        }
+    stat = os.stat(BOM_FILE)
+    return {
+        "exists": True,
+        "filename": _bom_meta["uploaded_name"] or os.path.basename(BOM_FILE),
+        "size_kb": max(1, round(stat.st_size / 1024)),
+        "updated_at": stat.st_mtime,
+    }
 
 
 def get_bom_html():
@@ -891,7 +926,12 @@ def api_repos_delete(repo_id):
     return jsonify({"success": True, "deleted": repo_id})
 
 
-# ================================================================== 路由：BOM 上传
+# ================================================================== 路由：BOM 上传与信息
+@app.route("/api/bom_info")
+def get_bom_info():
+    return jsonify(_get_bom_info_payload())
+
+
 @app.route("/api/upload_bom", methods=["POST"])
 def upload_bom():
     if "file" not in request.files:
@@ -903,18 +943,27 @@ def upload_bom():
         return jsonify({"success": False, "error": "仅支持 .html 文件"}), 400
     file.save(BOM_FILE)
     _bom_cache["mtime"] = None      # 让缓存失效
+    _bom_meta["uploaded_name"] = os.path.basename(file.filename)
+    info = _get_bom_info_payload()
     print(f"  ✓ BOM 文件已更新: {file.filename}")
-    return jsonify({"success": True, "message": f"成功更新 BOM: {file.filename}"})
+    return jsonify({
+        "success": True,
+        "message": f"成功更新 BOM: {file.filename}",
+        "filename": info["filename"],
+        "size_kb": info["size_kb"],
+        "updated_at": info["updated_at"],
+    })
 
 
 # ================================================================== 路由：点灯主控串口
 @app.route("/api/master_serial/status")
 def master_serial_status():
     with _master_serial_lock:
-        connected = _master_serial is not None and _master_serial.is_open
+        connected = serial is not None and _master_serial is not None and _master_serial.is_open
     return jsonify({
         "success": True,
         "connected": connected,
+        "available": serial is not None,
         "port": MASTER_SERIAL_PORT,
         "baud_rate": MASTER_SERIAL_BAUD,
     })
@@ -922,12 +971,14 @@ def master_serial_status():
 
 @app.route("/api/master_serial/connect", methods=["POST"])
 def master_serial_connect():
+    if serial is None:
+        return jsonify({"success": False, "error": _SERIAL_UNAVAILABLE_MSG}), 503
     try:
         with _master_serial_lock:
             _open_master_serial_locked()
         print(f"  点灯主控已连接: {MASTER_SERIAL_PORT} @ {MASTER_SERIAL_BAUD}")
         return jsonify({"success": True, "port": MASTER_SERIAL_PORT})
-    except (serial.SerialException, OSError) as error:
+    except _SERIAL_ERRORS as error:
         return jsonify({
             "success": False,
             "error": f"无法打开 {MASTER_SERIAL_PORT}: {error}",
@@ -948,6 +999,8 @@ def master_serial_disconnect():
 
 @app.route("/api/master_serial/send", methods=["POST"])
 def master_serial_send():
+    if serial is None:
+        return jsonify({"success": False, "error": _SERIAL_UNAVAILABLE_MSG}), 503
     payload = request.get_json(silent=True) or {}
     try:
         box_id = int(payload.get("box_id"))
@@ -966,7 +1019,7 @@ def master_serial_send():
             port.flush()
         print(f"  UART TX -> {MASTER_SERIAL_PORT}: {command.decode('ascii').strip()}")
         return jsonify({"success": True, "command": command.decode("ascii").strip()})
-    except (serial.SerialException, serial.SerialTimeoutException, OSError) as error:
+    except _SERIAL_ERRORS as error:
         return jsonify({"success": False, "error": f"串口发送失败: {error}"}), 503
 
 
